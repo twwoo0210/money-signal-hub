@@ -10,7 +10,8 @@
     "test": "node --test tests/calculators.test.mjs",
     "verify": "node scripts/verify_site.mjs",
     "indexnow": "node scripts/ping_indexnow.mjs",
-    "deploy:assets": "node scripts/deploy_ghpages.mjs"
+    "deploy:assets": "node scripts/deploy_ghpages.mjs",
+    "configure": "node scripts/configure_monetization.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.12",
