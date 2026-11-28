@@ -1,0 +1,243 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterCard from '../../components/NewsletterCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE } from '../../config/site';
+
+const title = '2026 해외주식 양도소득세 250만 원 공제·손익통산 계산기';
+const description =
+  '미국주식·해외ETF 양도소득세 기본공제 250만 원, 세율 22%(지방세 포함) 적용 세액과 연말 손실 종목 매도를 통한 손익통산 절세 금액을 즉시 계산합니다.';
+
+const faq = [
+  {
+    q: '미국주식은 12월 31일 밤에 매도해도 올해 세금에 반영되나요?',
+    a: '아닙니다. 해외주식 양도소득세 귀속 연도는 주문 체결일이 아니라 결제일 기준입니다. 미국 주식은 보통 체결일+1영업일(T+1)에 결제되므로, 12월 마지막 영업일 결제 기준을 맞추려면 통상 12월 29일 전후(미국 휴장일 감안)까지 매도 주문을 체결해야 당해 연도 손익으로 확정됩니다.',
+  },
+  {
+    q: '이미 실현한 수익이 400만 원인데 손실 난 종목을 팔면 세금이 얼마나 줄어드나요?',
+    a: '해외주식은 같은 연도 내 종목 간 손익통산이 가능합니다. 150만 원 이상 손실 난 종목을 연말 결제일 전에 매도해 실현 손실을 잡으면 순이익이 250만 원 이하로 떨어져 양도소득세(기존 33만 원)가 0원이 됩니다. 원한다면 결제 이후 재매수할 수도 있습니다.',
+  },
+  {
+    q: '양도세가 0원이면 5월 종합소득세·양도세 확정신고도 안 해도 되나요?',
+    a: '연간 해외주식 순양도차익이 250만 원 이하라 납부할 세액이 없더라도 신고 의무 원칙과 금융기관 대행 신고 여부를 확인해야 합니다. 대부분의 국내 증권사는 무료 양도세 신고 대행 서비스를 제공하므로 매년 4~5월 안내 공지를 확인해 접수하는 편이 안전합니다.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    url: `${SITE.siteUrl}/calculators/us-stock-tax`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <section class="calc-page-head">
+      <div class="breadcrumb">
+        <a href="/">홈</a> <span>/</span> <span>계산기</span> <span>/</span> <span>해외주식 양도소득세</span>
+      </div>
+      <span class="badge" style="margin-bottom:8px;">연간 250만 원 기본공제 · 22% 과세</span>
+      <h1>{title}</h1>
+      <p>
+        올해 이미 실현한 해외주식 수익·손실과 12월 추가 매도 계획을 입력해 예상 양도소득세와 손익통산 절세 금액을 계산합니다.
+      </p>
+    </section>
+
+    <section class="calc-grid" aria-label="해외주식 양도소득세 계산기">
+      <div class="calc-panel">
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-preset="under250">수익 250만 이하 비과세</button>
+          <button type="button" class="preset-btn" data-preset="offset">수익 1,000만 · 손실 500만 상계</button>
+          <button type="button" class="preset-btn" data-preset="large">수익 3,000만 (손절 상계 없음)</button>
+        </div>
+
+        <div class="field">
+          <label for="realizedGain">올해 이미 확정된 실현 이익 <span class="field-hint">단위: 만 원</span></label>
+          <div class="input-wrap">
+            <input id="realizedGain" type="number" min="0" step="50" value="1000" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="realizedLoss">올해 이미 확정된 실현 손실 <span class="field-hint">양수로 입력</span></label>
+          <div class="input-wrap">
+            <input id="realizedLoss" type="number" min="0" step="50" value="0" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="plannedGain">연말 전 추가 매도 예정 이익 <span class="field-hint">결제일 T+1 기준</span></label>
+          <div class="input-wrap">
+            <input id="plannedGain" type="number" min="0" step="50" value="0" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="plannedLoss">연말 전 손절(손익통산) 예정 손실 <span class="field-hint">절세 시뮬레이션</span></label>
+          <div class="input-wrap">
+            <input id="plannedLoss" type="number" min="0" step="50" value="400" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-panel" aria-live="polite">
+        <div class="result-kpi is-positive">
+          <div class="result-kpi-label">예상 해외주식 양도소득세 (22%)</div>
+          <div id="resProjectedTax" class="result-kpi-value">0원</div>
+          <div id="resTaxSaved" style="font-size:0.9rem;color:#065f46;font-weight:700;margin-top:4px;"></div>
+        </div>
+
+        <ul class="result-list">
+          <li><span>총 순양도차익 (이익 - 손실)</span><strong id="resNetGain">0원</strong></li>
+          <li><span>연간 기본공제 적용액</span><strong>2,500,000원</strong></li>
+          <li><span>과세표준 (순차익 - 250만 원)</span><strong id="resTaxable">0원</strong></li>
+          <li><span>연말 남은 비과세 공제 여유분</span><strong id="resRoom">0원</strong></li>
+        </ul>
+
+        <div id="resStockNote" class="callout"></div>
+      </div>
+    </section>
+
+    <NewsletterCard contextTitle="12월 미국증시 결제일 마감·해외주식 절세 체크리스트 받기" />
+    <AdSlot />
+
+    <article class="article-box">
+      <h2>해외주식 양도소득세 계산 공식과 연말 손익통산 전략</h2>
+      <p>
+        미국주식이나 해외 상장 ETF를 매도해 차익을 얻으면 국내 상장주식 소액주주 비과세와 달리 <strong>해외주식 양도소득세</strong> 과세 대상이 됩니다.
+        세법상 1월 1일부터 12월 31일까지 결제 완료된 모든 해외주식의 실현 이익에서 실현 손실과 필요경비(매매 수수료 등)를 뺀 순양도차익에서
+        <strong>연간 250만 원의 기본공제</strong>를 차감한 뒤, 남은 과세표준에 <strong>22%(양도소득세 20% + 지방소득세 2%)</strong>를 부과합니다.
+      </p>
+      <p>
+        연말이 다가올 때 가장 효율적인 절세법은 크게 두 가지입니다.
+        첫째, 올해 실현 수익이 250만 원보다 적다면 평가익이 난 종목을 250만 원 한도까지만 분할 매도해 <strong>매년 공제되는 250만 원 비과세 한도를 소멸시키지 않고 취득단가를 높여 두는 방법</strong>입니다.
+        둘째, 이미 큰 수익을 실현했다면 계좌에 남아 있는 손실 종목을 연말 결제일 전에 매도해 손익통산으로 과세표준을 낮추는 전략입니다.
+      </p>
+
+      <h2>핵심 체크표: 결제일(T+1) · 부양가족 요건 주의</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>기준 및 세율</th>
+              <th>놓치기 쉬운 주의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>과세 귀속 기준일</td>
+              <td>결제일 기준 (미국 T+1 영업일)</td>
+              <td>12월 31일 매도 주문은 다음 해 소득으로 이월됨</td>
+            </tr>
+            <tr>
+              <td>기본공제 및 세율</td>
+              <td>연 250만 원 공제 / 초과분 22%</td>
+              <td>환차익 포함 원화 환산 기준(매도·매수 결제일 환율)</td>
+            </tr>
+            <tr>
+              <td>인적공제·피부양자 주의</td>
+              <td>양도소득금액 연 100만 원 기준</td>
+              <td>배우자·자녀가 250만 공제 전 순이익 100만 원 초과 시 연말정산 인적공제 탈락</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <div class="faq-list">
+        {faq.map((item) => (
+          <div class="faq-item">
+            <h3>Q. {item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2>함께 보면 좋은 공식 가이드</h2>
+      <ul>
+        <li><a href="/guides/us-stock-capital-gains-tax-2026">해외주식 양도세 250만 공제와 12월 말 결제일(T+1) 실전 절세 가이드</a></li>
+        <li><a href="/calculators/irp-pension-isa">연금저축·IRP·ISA 세액공제 계산기(국내 상장 해외ETF 과세이연)</a></li>
+      </ul>
+      <p style="font-size:0.86rem;color:#64748b;">
+        근거 출처: 국세청(nts.go.kr) 국외주식 양도소득세 안내 및 소득세법 제94조·제103조·제118조의2.
+      </p>
+    </article>
+  </div>
+
+  <script>
+    import { calcUsStockTax } from '../../lib/calculators.mjs';
+
+    const ids = ['realizedGain', 'realizedLoss', 'plannedGain', 'plannedLoss'];
+    const presets = {
+      under250: { realizedGain: 230, realizedLoss: 0, plannedGain: 0, plannedLoss: 0 },
+      offset: { realizedGain: 1000, realizedLoss: 0, plannedGain: 0, plannedLoss: 500 },
+      large: { realizedGain: 3000, realizedLoss: 0, plannedGain: 0, plannedLoss: 0 },
+    };
+
+    const fmt = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`;
+
+    function update() {
+      const val = (id) => Number((document.getElementById(id) as HTMLInputElement).value || 0);
+      const res = calcUsStockTax({
+        realizedGain: val('realizedGain') * 10000,
+        realizedLoss: val('realizedLoss') * 10000,
+        plannedGain: val('plannedGain') * 10000,
+        plannedLoss: val('plannedLoss') * 10000,
+      });
+
+      document.getElementById('resProjectedTax')!.textContent = fmt(res.projectedTax);
+      document.getElementById('resTaxSaved')!.textContent =
+        res.taxSavedByPlannedOffset > 0
+          ? `연말 손익통산 절세 효과: ${fmt(res.taxSavedByPlannedOffset)} 절감`
+          : '기본공제(250만 원) 적용 후 예상 세액';
+      document.getElementById('resNetGain')!.textContent = fmt(res.netGain);
+      document.getElementById('resTaxable')!.textContent = fmt(res.taxableBase);
+      document.getElementById('resRoom')!.textContent = fmt(res.remainingDeductionRoom);
+
+      const noteEl = document.getElementById('resStockNote')!;
+      if (res.remainingDeductionRoom > 0) {
+        noteEl.className = 'callout is-emerald';
+        noteEl.textContent = `비과세 여유분 ${fmt(res.remainingDeductionRoom)} 남음: 수익 중인 종목을 이 금액만큼만 올해 결제일 전에 분할 매도하면 세금 0원으로 취득단가를 높일 수 있습니다.`;
+      } else {
+        noteEl.className = 'callout is-amber';
+        noteEl.textContent = `내년 5월 양도세 확정신고·납부 대상입니다. 평가손실 종목이 있다면 12월 말 결제일(미국 T+1) 전에 매도해 과세표준(${fmt(res.taxableBase)})을 줄일 수 있습니다.`;
+      }
+    }
+
+    ids.forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', update);
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = presets[(btn as HTMLElement).dataset.preset as keyof typeof presets];
+        if (!p) return;
+        Object.entries(p).forEach(([k, v]) => {
+          (document.getElementById(k) as HTMLInputElement).value = String(v);
+        });
+        update();
+      });
+    });
+
+    update();
+  </script>
+</BaseLayout>

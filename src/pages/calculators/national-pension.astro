@@ -1,0 +1,267 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterCard from '../../components/NewsletterCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE } from '../../config/site';
+
+const title = '2026 국민연금 조기수령·연기수령 손익분기점 & A값 감액 계산기';
+const description =
+  '국민연금 조기노령연금(연 6% 감액, 최대 -30%)과 연기연금(연 7.2% 가산, 최대 +36%)의 나이별 누적 수령액 손익분기점과 2026년 A값(319만 원)+200만 원 소득감액 면제 기준(519만 원)을 계산합니다.';
+
+const faq = [
+  {
+    q: '국민연금 조기수령(-30%)과 정상 수령의 누적 손익분기점은 보통 몇 세인가요?',
+    a: '물가상승률·건보료 변수를 제외한 단순 명목 누적액 기준으로는 정상 수령 개시 후 약 11~12년 뒤(만 75~77세 전후)에 정상 수령 누적액이 5년 조기수령 누적액을 추월합니다.',
+  },
+  {
+    q: '2026년부터 은퇴 후 일하면 국민연금이 깎이는 기준이 정말 완화되었나요?',
+    a: '네. 2026년 6월 17일 시행 개편으로 기존 A값 초과 하위 1·2구간(초과소득 200만 원 미만) 감액이 폐지되었습니다. 따라서 2026년 A값 약 319만 원에 200만 원을 더한 월평균 소득금액 약 519만 원 미만까지는 일을 하더라도 국민연금이 감액되지 않고 전액 수령할 수 있습니다.',
+  },
+  {
+    q: '연기연금은 100% 전체 금액만 미룰 수 있나요?',
+    a: '아닙니다. 50%, 60%, 70%, 80%, 90%, 100% 중 원하는 비율을 선택해 부분 연기를 신청할 수 있어, 당장 필요한 생활비 일부는 받으면서 나머지 금액만 연 7.2% 가산 효과를 누리는 전략도 가능합니다.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    url: `${SITE.siteUrl}/calculators/national-pension`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <section class="calc-page-head">
+      <div class="breadcrumb">
+        <a href="/">홈</a> <span>/</span> <span>계산기</span> <span>/</span> <span>국민연금 조기·연기</span>
+      </div>
+      <span class="badge" style="margin-bottom:8px;">2026년 A값 3,193,511원 반영</span>
+      <h1>{title}</h1>
+      <p>
+        출생연도별 정상 개시연령을 기준으로 조기수령(최대 5년, -30%) 또는 연기수령(최대 5년, +36%) 선택 시 월 연금액과 누적 손익분기점 나이를 비교합니다.
+      </p>
+    </section>
+
+    <section class="calc-grid" aria-label="국민연금 조기수령 연기수령 계산기">
+      <div class="calc-panel">
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-preset="early5">1964년생 · 5년 조기(-30%)</button>
+          <button type="button" class="preset-btn" data-preset="defer5">1964년생 · 5년 연기(+36%)</button>
+          <button type="button" class="preset-btn" data-preset="work500">재취업 월 소득금액 480만 원</button>
+        </div>
+
+        <div class="field">
+          <label for="birthYear">출생연도 <span class="field-hint">정상 수령연령 자동 산정</span></label>
+          <div class="input-wrap">
+            <input id="birthYear" type="number" min="1945" max="2005" step="1" value="1964" />
+            <span class="input-unit">년생</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="normalMonthlyPension">예상 정상 월 연금액 <span class="field-hint">단위: 만 원</span></label>
+          <div class="input-wrap">
+            <input id="normalMonthlyPension" type="number" min="0" step="10" value="120" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="adjustYears">수령 시기 조정 (-5년 조기 ~ +5년 연기)</label>
+          <div class="input-wrap">
+            <select id="adjustYears">
+              <option value="-5">5년 조기 수령 (-30.0%)</option>
+              <option value="-4">4년 조기 수령 (-24.0%)</option>
+              <option value="-3">3년 조기 수령 (-18.0%)</option>
+              <option value="-2">2년 조기 수령 (-12.0%)</option>
+              <option value="-1">1년 조기 수령 (-6.0%)</option>
+              <option value="0">정상 수령 (0%)</option>
+              <option value="1">1년 연기 수령 (+7.2%)</option>
+              <option value="2">2년 연기 수령 (+14.4%)</option>
+              <option value="3">3년 연기 수령 (+21.6%)</option>
+              <option value="4">4년 연기 수령 (+28.8%)</option>
+              <option value="5">5년 연기 수령 (+36.0%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="monthlyWorkIncome">수령 중 월평균 소득금액 (근로·사업) <span class="field-hint">공제 후 금액 · 만 원</span></label>
+          <div class="input-wrap">
+            <input id="monthlyWorkIncome" type="number" min="0" step="10" value="350" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-panel" aria-live="polite">
+        <div class="result-kpi is-positive">
+          <div class="result-kpi-label">조정 후 예상 월 연금액</div>
+          <div id="resAdjMonthly" class="result-kpi-value">0원</div>
+          <div id="resAgeRate" style="font-size:0.9rem;color:#065f46;font-weight:700;margin-top:4px;"></div>
+        </div>
+
+        <ul class="result-list">
+          <li><span>정상 수령 개시연령 / 월액</span><strong id="resNormalInfo">-</strong></li>
+          <li><span>누적 수령액 역전(손익분기) 나이</span><strong id="resBreakeven">-</strong></li>
+          <li><span>85세 시점 누적 차이 (조정 - 정상)</span><strong id="resDiff85">-</strong></li>
+          <li><span>2026년 A값+200만 면제 한도</span><strong>월 5,193,511원</strong></li>
+        </ul>
+
+        <div id="resIncomeCheck" class="callout"></div>
+      </div>
+    </section>
+
+    <NewsletterCard contextTitle="연금 개시 전 건보료·A값·손익분기점 맞춤 체크리스트 받기" />
+    <AdSlot />
+
+    <article class="article-box">
+      <h2>국민연금 조기수령(-30%) vs 연기수령(+36%) 의사결정 핵심</h2>
+      <p>
+        국민연금은 출생연도별 정상 지급 개시 연령(1961~64년생 만 63세, 1965~68년생 만 64세, 1969년생 이후 만 65세)보다 최대 5년 앞당겨 받거나(조기노령연금), 최대 5년 늦춰 받을 수 있습니다(연기연금).
+        1년 일찍 받을 때마다 <strong>연 6%(월 0.5%)씩 영구 감액</strong>되어 5년 조기 수령 시 원래 연금의 70%만 받게 되고, 반대로 1년 늦출 때마다 <strong>연 7.2%(월 0.6%)씩 가산</strong>되어 5년 연기 시 최대 136%를 평생 받게 됩니다.
+      </p>
+      <p>
+        단순 월 액수만 보면 연기연금이 무조건 유리해 보이지만, 실제로는 <strong>수명(손익분기점)</strong>과 <strong>건강보험 피부양자 기준</strong>을 함께 따져야 합니다.
+        조기수령으로 월 연금액이 낮아지면 5년간 먼저 현금을 확보하는 동시에 연 합산소득이 2,000만 원(또는 1,000만 원) 아래로 내려가 피부양자 자격을 지키는 효과가 생길 수 있기 때문입니다.
+      </p>
+
+      <h2>2026년 A값 및 소득활동 감액 기준 변화</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>2026년 기준 수치</th>
+              <th>핵심 내용</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2026년 국민연금 A값</td>
+              <td>월 3,193,511원</td>
+              <td>전체 가입자 최근 3년간 평균소득월액 평균</td>
+            </tr>
+            <tr>
+              <td>소득활동 감액 면제 상한 (2026.6.17~)</td>
+              <td><strong>월 5,193,511원 미만</strong> (A값+200만)</td>
+              <td>기존 하위 1·2구간 감액 폐지로 약 519만 원 미만까지 전액 수령</td>
+            </tr>
+            <tr>
+              <td>조기노령연금 신청 조건</td>
+              <td>소득이 A값 이하일 때</td>
+              <td>가입기간 10년 이상 + 소득이 A값 초과 시 조기수령 중단 가능</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <div class="faq-list">
+        {faq.map((item) => (
+          <div class="faq-item">
+            <h3>Q. {item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2>함께 보면 좋은 공식 가이드</h2>
+      <ul>
+        <li><a href="/guides/national-pension-early-vs-deferred-2026">국민연금 조기수령 vs 연기수령, 건보료까지 합친 진짜 손익분기점</a></li>
+        <li><a href="/guides/national-pension-income-reduction-2026">2026년 국민연금 소득활동 감액 기준 519만 원 완화 총정리</a></li>
+        <li><a href="/calculators/nhis-dependent">건강보험 피부양자 탈락 자가진단 계산기로 연금 소득 체크하기</a></li>
+      </ul>
+      <p style="font-size:0.86rem;color:#64748b;">
+        근거 출처: 국민연금공단(nps.or.kr, 국번없이 1355) 노령연금·조기노령연금·연기연금 및 2026년 A값 공시 기준.
+      </p>
+    </article>
+  </div>
+
+  <script>
+    import { calcNationalPension } from '../../lib/calculators.mjs';
+
+    const ids = ['birthYear', 'normalMonthlyPension', 'adjustYears', 'monthlyWorkIncome'];
+    const presets = {
+      early5: { birthYear: 1964, normalMonthlyPension: 120, adjustYears: -5, monthlyWorkIncome: 250 },
+      defer5: { birthYear: 1964, normalMonthlyPension: 120, adjustYears: 5, monthlyWorkIncome: 450 },
+      work500: { birthYear: 1963, normalMonthlyPension: 150, adjustYears: 0, monthlyWorkIncome: 480 },
+    };
+
+    const fmt = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`;
+
+    function update() {
+      const val = (id) => Number((document.getElementById(id) as HTMLInputElement).value || 0);
+      const res = calcNationalPension({
+        birthYear: val('birthYear'),
+        normalMonthlyPension: val('normalMonthlyPension') * 10000,
+        adjustYears: val('adjustYears'),
+        monthlyWorkIncome: val('monthlyWorkIncome') * 10000,
+      });
+
+      document.getElementById('resAdjMonthly')!.textContent = fmt(res.adjustedMonthlyPension);
+      const sign = res.rateChangePercent > 0 ? '+' : '';
+      document.getElementById('resAgeRate')!.textContent = `만 ${res.adjustedStartAge}세 개시 · 조정률 ${sign}${res.rateChangePercent}%`;
+      document.getElementById('resNormalInfo')!.textContent = `만 ${res.normalStartAge}세 / ${fmt(res.normalMonthlyPension)}`;
+
+      if (res.adjustYears === 0) {
+        document.getElementById('resBreakeven')!.textContent = '정상 수령 (기준점)';
+      } else if (res.breakevenAge) {
+        document.getElementById('resBreakeven')!.textContent =
+          res.adjustYears < 0
+            ? `만 ${res.breakevenAge}세 (이후 정상수령이 역전)`
+            : `만 ${res.breakevenAge}세 (이후 연기수령이 역전)`;
+      } else {
+        document.getElementById('resBreakeven')!.textContent = '95세 이내 역전 없음';
+      }
+
+      const row85 = res.timeline.find((t) => t.age === 85);
+      const diff85 = row85 ? row85.diff : 0;
+      const diffSign = diff85 > 0 ? '+' : '';
+      document.getElementById('resDiff85')!.textContent = `${diffSign}${fmt(diff85)}`;
+
+      const incBox = document.getElementById('resIncomeCheck')!;
+      if (res.incomeReductionExempt) {
+        incBox.className = 'callout is-emerald';
+        incBox.textContent = `소득활동 감액 면제 구간: 월 소득금액 ${fmt(res.monthlyWorkIncome)}은 2026년 감액 면제 상한(약 519만 원) 미만이므로 감액 없이 전액 수령 가능합니다. (단, 조기노령연금은 A값 319만 원 초과 시 수급 정지 주의)`;
+      } else {
+        incBox.className = 'callout is-amber';
+        incBox.textContent = `소득활동 감액 대상 가능: 월 소득금액이 519만 원 한도를 ${fmt(res.excessOverThreshold)} 초과해 초과 소득 구간에 따른 감액(최대 연금액의 50% 한도)이 적용될 수 있습니다.`;
+      }
+    }
+
+    ids.forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', update);
+      document.getElementById(id)?.addEventListener('change', update);
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = presets[(btn as HTMLElement).dataset.preset as keyof typeof presets];
+        if (!p) return;
+        (document.getElementById('birthYear') as HTMLInputElement).value = String(p.birthYear);
+        (document.getElementById('normalMonthlyPension') as HTMLInputElement).value = String(p.normalMonthlyPension);
+        (document.getElementById('adjustYears') as HTMLSelectElement).value = String(p.adjustYears);
+        (document.getElementById('monthlyWorkIncome') as HTMLInputElement).value = String(p.monthlyWorkIncome);
+        update();
+      });
+    });
+
+    update();
+  </script>
+</BaseLayout>

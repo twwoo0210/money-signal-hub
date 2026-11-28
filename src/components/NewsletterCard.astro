@@ -1,0 +1,29 @@
+---
+import { SITE } from '../config/site';
+
+interface Props {
+  contextTitle?: string;
+}
+
+const { contextTitle = '2026년 12월 31일 전 필수 절세·연금·건보료 마감 체크리스트 무료 받기' } = Astro.props;
+const targetHref = SITE.newsletterUrl || '/newsletter';
+const isExternal = Boolean(SITE.newsletterUrl);
+---
+<aside class="newsletter-box" aria-label="절세 뉴스레터 안내">
+  <div>
+    <span class="badge" style="margin-bottom:8px;">무료 체크리스트 · 주간 브리핑</span>
+    <h3>{contextTitle}</h3>
+    <p>
+      연말정산 카드 25% 전환 시점, IRP·ISA 60일 전환 한도, 건보료 피부양자 탈락 방어 기준 등
+      마감 전 꼭 챙겨야 할 핵심 숫자만 요약해 무료로 보내드립니다.
+    </p>
+  </div>
+  <a
+    class="btn btn-primary"
+    href={targetHref}
+    target={isExternal ? '_blank' : undefined}
+    rel={isExternal ? 'noopener noreferrer' : undefined}
+  >
+    무료 체크리스트 받기
+  </a>
+</aside>

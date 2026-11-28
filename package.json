@@ -1,0 +1,20 @@
+{
+  "name": "money-signal-hub",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test tests/calculators.test.mjs",
+    "verify": "node scripts/verify_site.mjs",
+    "indexnow": "node scripts/ping_indexnow.mjs",
+    "deploy:assets": "node scripts/deploy_ghpages.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.0.0"
+  }
+}

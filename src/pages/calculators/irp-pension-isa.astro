@@ -1,0 +1,287 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterCard from '../../components/NewsletterCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE } from '../../config/site';
+
+const title = '2026 연금저축·IRP·ISA 900만+300만 세액공제 계산기';
+const description =
+  '총급여 5,500만 원 기준 16.5%·13.2% 세액공제 환급액, 연금저축 600만+IRP 300만 조합, ISA 만기 60일 연금전환 300만 추가 공제 및 중도해지 기타소득세(16.5%) 손실까지 계산합니다.';
+
+const faq = [
+  {
+    q: '연금저축과 IRP에 각각 얼마씩 넣어야 세액공제 효율이 가장 좋은가요?',
+    a: '연금저축은 단독 공제 한도가 연 600만 원이고, IRP와 합산하면 최대 900만 원까지 공제됩니다. 연금저축은 중도인출·ETF 투자 유연성이 높고 보수가 없는 경우가 많으므로, 연금저축에 먼저 600만 원을 채우고 나머지 300만 원만 IRP에 넣는 600+300 조합이 가장 유리합니다.',
+  },
+  {
+    q: '총급여 5,500만 원 초과자는 중도해지 시 왜 손해를 보나요?',
+    a: '총급여 5,500만 원(종합소득 4,500만 원) 초과자는 납입 시 13.2%만 세액공제를 돌려받지만, 요건 미충족 중도해지 시에는 세액공제 받은 원금과 운용수익에 일괄 16.5% 기타소득세가 부과됩니다. 즉 13.2%를 돌려받고 16.5%를 토해내므로 원금 기준으로도 3.3%p 순손실이 발생합니다.',
+  },
+  {
+    q: 'ISA 만기 자금 전환 추가 공제 300만 원은 언제까지 옮겨야 하나요?',
+    a: '3년 의무가입 기간을 채운 ISA 계좌를 해지하거나 만기 처리한 날로부터 반드시 60일 이내에 연금저축이나 IRP 계좌로 이전해야 합니다. 전환 금액의 10%(최대 300만 원)를 기존 900만 원 한도와 별도로 추가 세액공제 받을 수 있습니다.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    url: `${SITE.siteUrl}/calculators/irp-pension-isa`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <section class="calc-page-head">
+      <div class="breadcrumb">
+        <a href="/">홈</a> <span>/</span> <span>계산기</span> <span>/</span> <span>연금저축·IRP·ISA</span>
+      </div>
+      <span class="badge" style="margin-bottom:8px;">최대 1,200만 원 공제 · 198만 원 환급</span>
+      <h1>{title}</h1>
+      <p>
+        소득 구간별 세액공제율(16.5% vs 13.2%)과 ISA 만기 60일 전환 추가 한도(300만 원), 중도해지 시 기타소득세(16.5%) 역전 손실까지 한 번에 확인하세요.
+      </p>
+    </section>
+
+    <section class="calc-grid" aria-label="연금저축 IRP ISA 세액공제 계산기">
+      <div class="calc-panel">
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-preset="low900">총급여 5,000만 · 900만 납입</button>
+          <button type="button" class="preset-btn" data-preset="isaMax">ISA 3,000만 만기전환 풀공제</button>
+          <button type="button" class="preset-btn" data-preset="highTrap">총급여 7,500만 · 중도해지 비교</button>
+        </div>
+
+        <div class="field">
+          <label for="incomeType">소득 기준 선택</label>
+          <div class="input-wrap">
+            <select id="incomeType">
+              <option value="salary">근로소득 (총급여 5,500만 원 기준)</option>
+              <option value="comprehensive">종합소득 (소득금액 4,500만 원 기준)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="incomeAmount">연간 총급여 또는 종합소득금액 <span class="field-hint">단위: 만 원</span></label>
+          <div class="input-wrap">
+            <input id="incomeAmount" type="number" min="0" step="100" value="5000" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pensionSavings">연금저축 연간 납입액 <span class="field-hint">단독 한도 600만 원</span></label>
+          <div class="input-wrap">
+            <input id="pensionSavings" type="number" min="0" max="1800" step="50" value="600" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="irp">IRP(개인형 퇴직연금) 납입액 <span class="field-hint">합산 한도 900만 원</span></label>
+          <div class="input-wrap">
+            <input id="irp" type="number" min="0" max="1800" step="50" value="300" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="isaTransfer">ISA 만기 60일 내 연금 전환액 <span class="field-hint">전환액 10% (최대 300만)</span></label>
+          <div class="input-wrap">
+            <input id="isaTransfer" type="number" min="0" step="100" value="0" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="simulateEarlyWithdrawal" type="checkbox" checked />
+          <span>중도해지 시 기타소득세(16.5%) 환수 손실 함께 보기</span>
+        </label>
+      </div>
+
+      <div class="result-panel" aria-live="polite">
+        <div class="result-kpi is-positive">
+          <div class="result-kpi-label">연말정산 예상 세액공제 환급액</div>
+          <div id="resRefund" class="result-kpi-value">0원</div>
+          <div id="resRateLabel" style="font-size:0.9rem;color:#065f46;font-weight:700;margin-top:4px;">
+            적용 공제율: 16.5%
+          </div>
+        </div>
+
+        <ul class="result-list">
+          <li><span>연금저축+IRP 인정 납입액 (최대 900만)</span><strong id="resCombined">0원</strong></li>
+          <li><span>ISA 전환 추가 공제 대상 (최대 300만)</span><strong id="resIsaBonus">0원</strong></li>
+          <li><span>총 세액공제 대상 금액</span><strong id="resTotalBase">0원</strong></li>
+          <li><span>연금계좌 연간 잔여 공제 한도</span><strong id="resUnused">0원</strong></li>
+        </ul>
+
+        <div id="earlyBox" class="callout is-amber"></div>
+      </div>
+    </section>
+
+    <NewsletterCard contextTitle="12월 31일 입금 마감 전에 챙기는 연금·ISA 절세 가이드 받기" />
+    <AdSlot />
+
+    <article class="article-box">
+      <h2>연금저축·IRP 세액공제 900만 원과 ISA 만기 300만 원 추가 공제 구조</h2>
+      <p>
+        연말정산에서 별다른 지출 없이 가장 확실하게 현금 환급을 늘리는 대표 수단이 연금저축과 IRP(개인형 퇴직연금)입니다.
+        두 계좌를 합산해 연간 최대 1,800만 원까지 납입할 수 있으며, 이 중 <strong>세액공제 대상 한도는 합산 연 900만 원(연금저축 단독 600만 원)</strong>입니다.
+        총급여 5,500만 원 이하(종합소득 4,500만 원 이하)는 지방소득세를 포함해 <strong>16.5%</strong>, 초과자는 <strong>13.2%</strong>의 세액공제율이 적용됩니다.
+      </p>
+      <p>
+        여기에 3년 이상 유지한 중개형·서민형 ISA 계좌가 만기되었다면 해지일로부터 60일 이내에 자금을 연금저축이나 IRP로 옮겨보세요.
+        이전한 금액의 10%(최대 300만 원 한도)가 기존 900만 원 한도와 별도로 추가 세액공제 대상에 포함됩니다.
+        즉, 연금 900만 원과 ISA 전환 3,000만 원(공제 300만 원)을 같은 해에 채우면 <strong>최대 1,200만 원 × 16.5% = 198만 원</strong>(초과자는 158만 4,000원)을 환급받을 수 있습니다.
+      </p>
+
+      <h2>소득 구간별 최대 환급액 & 중도해지 세율 비교표</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>소득 구간 (지방소득세 포함)</th>
+              <th>공제율</th>
+              <th>900만 원 환급액</th>
+              <th>1,200만 원(ISA 포함)</th>
+              <th>중도해지 시 기타소득세</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>총급여 5,500만 원 이하<br />(종합소득 4,500만 이하)</td>
+              <td>16.5%</td>
+              <td>148만 5,000원</td>
+              <td>198만 원</td>
+              <td>16.5% (원금 손익 0%p)</td>
+            </tr>
+            <tr>
+              <td>총급여 5,500만 원 초과<br />(종합소득 4,500만 초과)</td>
+              <td>13.2%</td>
+              <td>118만 8,000원</td>
+              <td>158만 4,000원</td>
+              <td><strong>16.5% (-3.3%p 순손실)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>12월 연금 입금 전 반드시 확인할 실무 체크포인트</h2>
+      <ul>
+        <li>
+          <strong>12월 31일 은행·증권사 마감 시간 주의:</strong> 12월 31일이 영업일이더라도 금융기관에 따라 연금계좌 납입 마감 시각이 오후 4~5시로 제한되거나 휴장일과 겹칠 수 있으므로 최소 12월 29~30일까지 입금을 마쳐야 당해 연도 세액공제로 인정됩니다.
+        </li>
+        <li>
+          <strong>세액공제 한도 초과 납입분 활용:</strong> 연금저축에 900만 원 한도를 넘겨 넣었더라도 세액공제 신청을 하지 않은 원금은 추후 중도 인출 시 16.5% 기타소득세가 부과되지 않으며, 다음 해 세액공제로 이월 신청('전환특례')도 가능합니다.
+        </li>
+        <li>
+          <strong>IRP 위험자산 70% 제한:</strong> IRP는 퇴직급여법상 주식·주식형 ETF 등 위험자산 비중이 적립금의 70%로 제한되며, 나머지 30%는 예금·채권형 ETF·TDF(적격 TDF) 등 안전자산으로 채워야 합니다. 반면 연금저축펀드는 100% 위험자산 투자가 가능합니다.
+        </li>
+      </ul>
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <div class="faq-list">
+        {faq.map((item) => (
+          <div class="faq-item">
+            <h3>Q. {item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2>함께 보면 좋은 공식 가이드</h2>
+      <ul>
+        <li><a href="/guides/irp-vs-pension-savings-2026">연금저축펀드 vs IRP 완벽 비교: 납입 순서와 위험자산 70% 규정</a></li>
+        <li><a href="/guides/isa-maturity-pension-transfer-2026">ISA 만기 자금 60일 이내 연금전환: 300만 원 추가 세액공제 신청 방법</a></li>
+        <li><a href="/calculators/yearend-card">2026 연말정산 카드·맞벌이 공제 계산기로 이동</a></li>
+      </ul>
+      <p style="font-size:0.86rem;color:#64748b;">
+        근거 출처: 국세청 연금계좌 세액공제 안내(소득세법 제59조의3) 및 조세특례제한법 제91조의18 개인종합자산관리계좌(ISA) 전환 특례.
+      </p>
+    </article>
+  </div>
+
+  <script>
+    import { calcIrpPensionIsa } from '../../lib/calculators.mjs';
+
+    const ids = ['incomeType', 'incomeAmount', 'pensionSavings', 'irp', 'isaTransfer', 'simulateEarlyWithdrawal'];
+    const presets = {
+      low900: { incomeType: 'salary', incomeAmount: 5000, pensionSavings: 600, irp: 300, isaTransfer: 0, simulateEarlyWithdrawal: true },
+      isaMax: { incomeType: 'salary', incomeAmount: 5200, pensionSavings: 600, irp: 300, isaTransfer: 3000, simulateEarlyWithdrawal: true },
+      highTrap: { incomeType: 'salary', incomeAmount: 7500, pensionSavings: 600, irp: 300, isaTransfer: 0, simulateEarlyWithdrawal: true },
+    };
+
+    const fmt = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`;
+
+    function update() {
+      const incomeType = (document.getElementById('incomeType') as HTMLSelectElement).value;
+      const val = (id) => Number((document.getElementById(id) as HTMLInputElement).value || 0);
+      const sim = (document.getElementById('simulateEarlyWithdrawal') as HTMLInputElement).checked;
+
+      const res = calcIrpPensionIsa({
+        incomeType,
+        incomeAmount: val('incomeAmount') * 10000,
+        pensionSavings: val('pensionSavings') * 10000,
+        irp: val('irp') * 10000,
+        isaTransfer: val('isaTransfer') * 10000,
+        simulateEarlyWithdrawal: sim,
+      });
+
+      document.getElementById('resRefund')!.textContent = fmt(res.estimatedRefund);
+      document.getElementById('resRateLabel')!.textContent = `적용 세액공제율: ${(res.taxCreditRate * 100).toFixed(1)}% (${res.isLowBracket ? '우대 구간' : '일반 구간'})`;
+      document.getElementById('resCombined')!.textContent = fmt(res.eligibleCombined);
+      document.getElementById('resIsaBonus')!.textContent = fmt(res.eligibleIsaBonus);
+      document.getElementById('resTotalBase')!.textContent = fmt(res.totalCreditBase);
+      document.getElementById('resUnused')!.textContent = fmt(res.unusedAnnualLimit);
+
+      const earlyBox = document.getElementById('earlyBox')!;
+      if (!sim) {
+        earlyBox.style.display = 'none';
+      } else {
+        earlyBox.style.display = 'block';
+        if (res.netLossOnEarlyWithdrawal > 0) {
+          earlyBox.className = 'callout is-crimson';
+          earlyBox.textContent = `중도해지 주의: 세액공제 ${fmt(res.estimatedRefund)}을 받았더라도 55세 전 중도해지 시 기타소득세(16.5%) ${fmt(res.earlyWithdrawalTax)}가 부과되어, 원금 기준 ${fmt(res.netLossOnEarlyWithdrawal)}만큼 오히려 손해를 봅니다.`;
+        } else {
+          earlyBox.className = 'callout is-amber';
+          earlyBox.textContent = `중도해지 시 원금·운용수익 합계에 16.5%(원금 기준 ${fmt(res.earlyWithdrawalTax)})의 기타소득세가 부과됩니다. 운용수익이 났다면 수익분까지 16.5%가 과세되므로 비상금은 별도 계좌에 두는 것이 안전합니다.`;
+        }
+      }
+    }
+
+    ids.forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', update);
+      document.getElementById(id)?.addEventListener('change', update);
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = presets[(btn as HTMLElement).dataset.preset as keyof typeof presets];
+        if (!p) return;
+        (document.getElementById('incomeType') as HTMLSelectElement).value = p.incomeType;
+        (document.getElementById('incomeAmount') as HTMLInputElement).value = String(p.incomeAmount);
+        (document.getElementById('pensionSavings') as HTMLInputElement).value = String(p.pensionSavings);
+        (document.getElementById('irp') as HTMLInputElement).value = String(p.irp);
+        (document.getElementById('isaTransfer') as HTMLInputElement).value = String(p.isaTransfer);
+        (document.getElementById('simulateEarlyWithdrawal') as HTMLInputElement).checked = p.simulateEarlyWithdrawal;
+        update();
+      });
+    });
+
+    update();
+  </script>
+</BaseLayout>

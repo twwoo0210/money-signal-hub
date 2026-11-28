@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  calcYearendCard,
+  calcIrpPensionIsa,
+  calcNhisDependent,
+  calcNationalPension,
+  calcUsStockTax,
+  A_VALUE_2026,
+  NPS_NO_REDUCTION_LIMIT_2026,
+} from '../src/lib/calculators.mjs';
+
+test('1. calcYearendCard: below 25% threshold yields 0 deduction', () => {
+  const res = calcYearendCard({
+    annualSalary: 60_000_000, // 25% = 15,000,000
+    childrenCount: 0,
+    creditCard: 10_000_000,
+    debitAndCash: 4_000_000,
+  });
+  assert.equal(res.threshold, 15_000_000);
+  assert.equal(res.thresholdReached, false);
+  assert.equal(res.totalDeduction, 0);
+  assert.equal(res.remainingToThreshold, 1_000_000);
+});
+
+test('1b. calcYearendCard: consumes lowest rate first and applies child bonus + extra caps', () => {
+  const res = calcYearendCard({
+    annualSalary: 60_000_000, // 25% = 15M, basicCap = 3M + 1M (2 kids) = 4M
+    childrenCount: 2,
+    creditCard: 15_000_000, // fully eaten by 15M threshold
+    debitAndCash: 15_000_000, // 30% = 4.5M -> hits 4M basicCap
+    traditionalMarket: 3_000_000, // 40% = 1.2M -> capped at 1M extra
+    publicTransit: 2_500_000, // 40% = 1M extra
+    cultureSpend: 1_000_000, // 30% = 300k extra
+  });
+  assert.equal(res.basicCap, 4_000_000);
+  assert.equal(res.basicDeducted, 4_000_000);
+  assert.equal(res.additionalDeducted, 2_300_000);
+  assert.equal(res.totalDeduction, 6_300_000);
+});
+
+test('1c. calcYearendCard: >70M salary loses culture eligibility and gets 2.5M base + 250k for 1 child', () => {
+  const res = calcYearendCard({
+    annualSalary: 80_000_000, // 25% = 20M
+    childrenCount: 1,
+    creditCard: 20_000_000,
+    debitAndCash: 10_000_000,
+    cultureSpend: 2_000_000,
+  });
+  assert.equal(res.cultureEligible, false);
+  assert.equal(res.basicCap, 2_750_000);
+  assert.equal(res.breakdown.cultureDeductible, 0);
+});
+
+test('2. calcIrpPensionIsa: <=55M gets 16.5%, >55M gets 13.2% and shows early withdrawal trap', () => {
+  const low = calcIrpPensionIsa({
+    incomeType: 'salary',
+    incomeAmount: 55_000_000,
+    pensionSavings: 6_000_000,
+    irp: 3_000_000,
+    isaTransfer: 30_000_000,
+    simulateEarlyWithdrawal: true,
+  });
+  assert.equal(low.taxCreditRate, 0.165);
+  assert.equal(low.totalCreditBase, 12_000_000);
+  assert.equal(low.estimatedRefund, 1_980_000);
+  assert.equal(low.netLossOnEarlyWithdrawal, 0);
+
+  const high = calcIrpPensionIsa({
+    incomeType: 'salary',
+    incomeAmount: 70_000_000,
+    pensionSavings: 7_000_000, // capped at 6M
+    irp: 3_000_000,
+    isaTransfer: 40_000_000, // 10% = 4M, capped at 3M
+    simulateEarlyWithdrawal: true,
+  });
+  assert.equal(high.taxCreditRate, 0.132);
+  assert.equal(high.eligiblePensionSavings, 6_000_000);
+  assert.equal(high.eligibleCombined, 9_000_000);
+  assert.equal(high.eligibleIsaBonus, 3_000_000);
+  assert.equal(high.estimatedRefund, 1_584_000);
+  assert.equal(high.earlyWithdrawalTax, 1_980_000);
+  assert.equal(high.netLossOnEarlyWithdrawal, 396_000); // 3.3%p net loss!
+});
+
+test('3. calcNhisDependent: 10M financial rule, 5.4억/9억 property thresholds, business reg trap', () => {
+  const safeFin = calcNhisDependent({
+    otherIncome: 15_000_000,
+    financialIncome: 10_000_000, // <= 10M is NOT counted!
+    propertyTaxBase: 400_000_000,
+  });
+  assert.equal(safeFin.financialCounted, false);
+  assert.equal(safeFin.totalCountableIncome, 15_000_000);
+  assert.equal(safeFin.status, 'warning'); // 10M financial near cliff -> actually 15M vs 20M margin is 5M, financial 10M > 8.5M triggers warning
+
+  const breachFin = calcNhisDependent({
+    otherIncome: 15_000_000,
+    financialIncome: 10_000_001, // > 10M counts ALL 10,000,001 -> 25M > 20M
+    propertyTaxBase: 400_000_000,
+    hasSpouse: true,
+  });
+  assert.equal(breachFin.financialCounted, true);
+  assert.equal(breachFin.status, 'disqualified');
+  assert.equal(breachFin.spouseCoDisqualificationRisk, true);
+
+  const propMid = calcNhisDependent({
+    otherIncome: 12_000_000,
+    propertyTaxBase: 600_000_000, // >5.4억 so limit drops to 10M
+  });
+  assert.equal(propMid.status, 'disqualified');
+
+  const regBiz = calcNhisDependent({
+    hasBusinessReg: true,
+    businessIncome: 100,
+  });
+  assert.equal(regBiz.status, 'disqualified');
+});
+
+test('4. calcNationalPension: early -30%, deferred +36%, A-value 5.19M check', () => {
+  const early = calcNationalPension({
+    birthYear: 1964, // normal age 63
+    normalMonthlyPension: 1_000_000,
+    adjustYears: -5, // start 58, 700,000/mo
+    monthlyWorkIncome: 4_500_000,
+  });
+  assert.equal(early.normalStartAge, 63);
+  assert.equal(early.adjustedStartAge, 58);
+  assert.equal(early.adjustedMonthlyPension, 700_000);
+  assert.equal(early.incomeReductionExempt, true);
+  assert.equal(A_VALUE_2026, 3_193_511);
+  assert.equal(NPS_NO_REDUCTION_LIMIT_2026, 5_193_511);
+  assert.ok(early.breakevenAge && early.breakevenAge > 70 && early.breakevenAge < 80);
+
+  const deferred = calcNationalPension({
+    birthYear: 1969, // normal age 65
+    normalMonthlyPension: 1_000_000,
+    adjustYears: 5, // start 70, 1,360,000/mo
+    monthlyWorkIncome: 6_000_000,
+  });
+  assert.equal(deferred.normalStartAge, 65);
+  assert.equal(deferred.adjustedStartAge, 70);
+  assert.equal(deferred.adjustedMonthlyPension, 1_360_000);
+  assert.equal(deferred.incomeReductionExempt, false);
+  assert.ok(deferred.breakevenAge && deferred.breakevenAge > 80 && deferred.breakevenAge < 90);
+});
+
+test('5. calcUsStockTax: 2.5M basic deduction, 22% rate, and loss harvesting savings', () => {
+  const res = calcUsStockTax({
+    realizedGain: 10_000_000,
+    realizedLoss: 0,
+    plannedGain: 0,
+    plannedLoss: 5_000_000,
+  });
+  assert.equal(res.baselineTax, 1_650_000); // (10M - 2.5M) * 22%
+  assert.equal(res.netGain, 5_000_000);
+  assert.equal(res.projectedTax, 550_000); // (5M - 2.5M) * 22%
+  assert.equal(res.taxSavedByPlannedOffset, 1_100_000);
+  assert.equal(res.remainingDeductionRoom, 0);
+});

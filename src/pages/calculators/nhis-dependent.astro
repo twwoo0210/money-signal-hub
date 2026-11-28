@@ -1,0 +1,304 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterCard from '../../components/NewsletterCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE } from '../../config/site';
+
+const title = '2026 건강보험 피부양자 탈락 자가진단 계산기';
+const description =
+  '국민건강보험공단 기준 연 합산소득 2,000만 원, 금융소득(이자·배당) 1,000만 원 초과 전액 합산, 재산세 과세표준 5.4억·9억 기준과 부부 동반 탈락 여부를 즉시 점검합니다.';
+
+const faq = [
+  {
+    q: '금융소득(이자·배당)이 연 950만 원인데 다른 연금 소득이 1,500만 원이면 탈락하나요?',
+    a: '탈락하지 않습니다. 국민건강보험공단은 이자·배당 소득 합계가 연 1,000만 원 이하인 경우 건보료 산정 소득에 0원으로 처리(미합산)합니다. 다만 금융소득이 1,000만 1원이 되는 순간 1,000만 원 전체가 합산되어 2,500만 원이 되므로 즉시 탈락합니다.',
+  },
+  {
+    q: '남편만 국민연금이 연 2,100만 원이고 아내는 소득이 0원인데 왜 아내까지 탈락하나요?',
+    a: '부부 중 한 명이라도 피부양자 소득·재산 기준을 초과해 자격을 잃으면, 해당 배우자와 생계·부양 관계로 묶인 다른 배우자 역시 피부양자 요건을 동시에 상실(동반 탈락)해 지역가입자로 전환되는 경우가 많습니다.',
+  },
+  {
+    q: '재산세 과세표준은 아파트 실거래가나 공시가격과 같은가요?',
+    a: '아닙니다. 재산세 과세표준은 주택 공시가격에 공정시장가액비율(1주택자 43~45%, 일반 60%)을 곱한 금액입니다. 보통 시세 18~20억 원대 아파트라도 1주택 공시가격과 공정시장가액비율을 거치면 과세표준이 9억 원 아래로 내려오는 경우가 있으므로 위택스 재산세 고지서로 확인해야 합니다.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    url: `${SITE.siteUrl}/calculators/nhis-dependent`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <section class="calc-page-head">
+      <div class="breadcrumb">
+        <a href="/">홈</a> <span>/</span> <span>계산기</span> <span>/</span> <span>건보 피부양자 자가진단</span>
+      </div>
+      <span class="badge" style="margin-bottom:8px;">국민건강보험공단 2026 기준</span>
+      <h1>{title}</h1>
+      <p>
+        11월 건강보험료 정기 재산정 및 은퇴 후 연금·이자소득 합산으로 피부양자 자격을 유지할 수 있는지 10초 만에 자가진단합니다.
+      </p>
+    </section>
+
+    <section class="calc-grid" aria-label="건강보험 피부양자 자가진단 계산기">
+      <div class="calc-panel">
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-preset="safe">은퇴자 안전 구간 (이자 900만)</button>
+          <button type="button" class="preset-btn" data-preset="cliff">금융소득 1,000만 초과 함정</button>
+          <button type="button" class="preset-btn" data-preset="prop54">재산과표 6억 + 연금 1,200만</button>
+        </div>
+
+        <div class="field">
+          <label for="otherIncome">공적연금·근로·기타·임대소득 (연간) <span class="field-hint">사적연금은 미포함</span></label>
+          <div class="input-wrap">
+            <input id="otherIncome" type="number" min="0" step="50" value="1400" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="financialIncome">이자·배당 금융소득 (연간) <span class="field-hint">1,000만 초과 시 전액 합산</span></label>
+          <div class="input-wrap">
+            <input id="financialIncome" type="number" min="0" step="50" value="900" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="businessIncome">사업소득 (연간) <span class="field-hint">필요경비 차감 후 금액</span></label>
+          <div class="input-wrap">
+            <input id="businessIncome" type="number" min="0" step="50" value="0" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <label class="checkbox-row" style="margin-bottom:16px;">
+          <input id="hasBusinessReg" type="checkbox" />
+          <span>사업자등록증이 있음 (1원이라도 사업소득 있으면 탈락)</span>
+        </label>
+
+        <div class="field">
+          <label for="propertyTaxBase">재산세 과세표준 합계 <span class="field-hint">시세·공시가 아님 (단위: 만 원)</span></label>
+          <div class="input-wrap">
+            <input id="propertyTaxBase" type="number" min="0" step="1000" value="42000" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="hasSpouse" type="checkbox" checked />
+          <span>배우자와 함께 피부양자로 등재되어 있음 (동반 탈락 체크)</span>
+        </label>
+      </div>
+
+      <div class="result-panel" aria-live="polite">
+        <div id="nhisKpi" class="result-kpi is-positive">
+          <div class="result-kpi-label">피부양자 자격 판정 결과</div>
+          <div id="resStatusTitle" class="result-kpi-value">유지 가능</div>
+          <div id="resStatusSub" style="font-size:0.9rem;font-weight:700;margin-top:4px;"></div>
+        </div>
+
+        <ul class="result-list">
+          <li><span>건보료 산정 합산소득</span><strong id="resTotalIncome">0원</strong></li>
+          <li><span>금융소득 합산 여부 (1,000만 기준)</span><strong id="resFinCounted">미합산 (0원)</strong></li>
+          <li><span>적용 소득 상한선 (재산과표 연동)</span><strong id="resIncomeLimit">2,000만 원</strong></li>
+          <li><span>소득 상한선까지 남은 여유</span><strong id="resIncomeMargin">0원</strong></li>
+        </ul>
+
+        <div id="resAlerts" class="callout"></div>
+        <div id="resSpouseBox" class="callout is-crimson" style="display:none;"></div>
+      </div>
+    </section>
+
+    <NewsletterCard contextTitle="11월 건보료 재산정 전 피부양자 방어·임의계속가입 가이드 받기" />
+    <AdSlot />
+
+    <article class="article-box">
+      <h2>2026년 건강보험 피부양자 탈락 핵심 기준 3가지</h2>
+      <p>
+        직장가입자의 가족으로 등재되어 건강보험료를 따로 내지 않던 피부양자라도, 매년 11월 국세청 전년도 소득·재산 자료가 연계되는 시점이나 연중 소득 변동 시 <strong>소득요건·재산요건·부양요건</strong> 중 하나라도 어기면 다음 달부터 즉시 지역가입자로 전환됩니다.
+        지역가입자가 되면 본인 명의 집과 자동차(일부 구간 완화), 연금·금융소득 전체에 대해 매달 수십만 원의 건보료가 부과될 수 있어 사전 점검이 필수입니다.
+      </p>
+      <p>
+        가장 중요한 원칙은 <strong>연 합산소득 2,000만 원 이하</strong>입니다. 단, 보유한 토지·주택·건축물의 <strong>재산세 과세표준 합계가 5.4억 원을 초과해 9억 원 이하</strong> 구간에 들어간다면, 소득 기준이 절반인 <strong>연 1,000만 원 이하</strong>로 대폭 강화됩니다. 과세표준이 9억 원을 넘으면 소득이 0원이어도 무조건 탈락합니다.
+      </p>
+
+      <h2>재산세 과세표준 & 소득 유형별 피부양자 판정표</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>유지 가능 기준</th>
+              <th>탈락 구간 및 주의사항</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>재산세 과세표준 5.4억 이하</td>
+              <td>연 합산소득 2,000만 원 이하</td>
+              <td>2,000만 원 1원 초과 시 탈락</td>
+            </tr>
+            <tr>
+              <td>재산세 과세표준 5.4억 초과 ~ 9억 이하</td>
+              <td><strong>연 합산소득 1,000만 원 이하</strong></td>
+              <td>1,000만 원 초과 시 탈락 (고령 1주택자 주의)</td>
+            </tr>
+            <tr>
+              <td>재산세 과세표준 9억 초과</td>
+              <td>유지 불가</td>
+              <td>소득이 0원이어도 즉시 지역가입자 전환</td>
+            </tr>
+            <tr>
+              <td>사업소득 (사업자등록 유무)</td>
+              <td>등록자: 0원 / 미등록자: 연 500만 이하</td>
+              <td>프리랜서(3.3%)·임대사업자 등록 시 1원만 벌어도 탈락</td>
+            </tr>
+            <tr>
+              <td>이자·배당 금융소득</td>
+              <td>연 1,000만 원 이하 (건보 미합산)</td>
+              <td>1,000만 원 초과 시 <strong>전액(1,000만+초과분) 합산</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>피부양자 탈락 통보를 받았을 때 바로 써야 할 대처법</h2>
+      <ul>
+        <li>
+          <strong>1. 퇴직 직후라면 '임의계속가입 제도' 최우선 검토:</strong> 직장에서 퇴직하며 지역건보료 고지서가 폭탄처럼 나왔다면, 지역건보료 최초 납부기한으로부터 2개월 이내에 공단에 임의계속가입을 신청하세요. 최대 36개월(3년) 동안 퇴직 전 직장에서 내던 본인 부담 수준으로 건보료를 낮출 수 있습니다.
+        </li>
+        <li>
+          <strong>2. 금융소득은 ISA·비과세·분산 만기로 1,000만 원 이하 조절:</strong> 예금 만기가 한 해에 몰려 이자가 1,001만 원이 되면 전체 이자가 건보료 소득에 잡힙니다. 중개형 ISA나 연금저축 계좌를 활용하면 과세이연·비과세 한도 내 이자·배당이 건강보험공단 통보 소득에서 제외됩니다.
+        </li>
+        <li>
+          <strong>3. 폐업·퇴직으로 소득이 줄었다면 '소득 정산(조정) 신청':</strong> 11월 건보료는 전년도 소득 기준이므로 올해 실제로 폐업했거나 소득이 크게 줄었다면 해촉증명서·폐업사실증명원을 공단에 제출해 보험료를 즉시 낮출 수 있습니다.
+        </li>
+      </ul>
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <div class="faq-list">
+        {faq.map((item) => (
+          <div class="faq-item">
+            <h3>Q. {item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2>함께 보면 좋은 공식 가이드</h2>
+      <ul>
+        <li><a href="/guides/nhis-dependent-disqualification-2026">건강보험 피부양자 탈락 조건 5가지와 금융소득 1,000만 원 절벽 피하는 법</a></li>
+        <li><a href="/guides/nhis-voluntary-continuation-guide-2026">은퇴 후 건보료 36개월 방어: 임의계속가입 신청 조건과 유불리 계산법</a></li>
+        <li><a href="/calculators/national-pension">국민연금 조기수령·연기수령 & A값 감액 계산기</a></li>
+      </ul>
+      <p style="font-size:0.86rem;color:#64748b;">
+        근거 출처: 국민건강보험법 시행규칙 별표 1의2(피부양자 자격의 인정 기준) 및 국민건강보험공단(nhis.or.kr, 1577-1000).
+      </p>
+    </article>
+  </div>
+
+  <script>
+    import { calcNhisDependent } from '../../lib/calculators.mjs';
+
+    const ids = ['otherIncome', 'financialIncome', 'businessIncome', 'hasBusinessReg', 'propertyTaxBase', 'hasSpouse'];
+    const presets = {
+      safe: { otherIncome: 1400, financialIncome: 900, businessIncome: 0, hasBusinessReg: false, propertyTaxBase: 42000, hasSpouse: true },
+      cliff: { otherIncome: 1400, financialIncome: 1050, businessIncome: 0, hasBusinessReg: false, propertyTaxBase: 42000, hasSpouse: true },
+      prop54: { otherIncome: 1200, financialIncome: 300, businessIncome: 0, hasBusinessReg: false, propertyTaxBase: 60000, hasSpouse: true },
+    };
+
+    const fmt = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`;
+
+    function update() {
+      const val = (id) => Number((document.getElementById(id) as HTMLInputElement).value || 0);
+      const res = calcNhisDependent({
+        otherIncome: val('otherIncome') * 10000,
+        financialIncome: val('financialIncome') * 10000,
+        businessIncome: val('businessIncome') * 10000,
+        hasBusinessReg: (document.getElementById('hasBusinessReg') as HTMLInputElement).checked,
+        propertyTaxBase: val('propertyTaxBase') * 10000,
+        hasSpouse: (document.getElementById('hasSpouse') as HTMLInputElement).checked,
+      });
+
+      const kpi = document.getElementById('nhisKpi')!;
+      const titleEl = document.getElementById('resStatusTitle')!;
+      const subEl = document.getElementById('resStatusSub')!;
+      const alertsEl = document.getElementById('resAlerts')!;
+      const spouseEl = document.getElementById('resSpouseBox')!;
+
+      document.getElementById('resTotalIncome')!.textContent = fmt(res.totalCountableIncome);
+      document.getElementById('resFinCounted')!.textContent = res.financialCounted
+        ? `전액 합산 (${fmt(res.countableFinancial)})`
+        : '미합산 (1,000만 이하 0원)';
+      document.getElementById('resIncomeLimit')!.textContent = fmt(res.applicableIncomeLimit);
+      document.getElementById('resIncomeMargin')!.textContent = fmt(res.incomeMargin);
+
+      if (res.status === 'disqualified') {
+        kpi.className = 'result-kpi is-danger';
+        titleEl.textContent = '피부양자 탈락 위험 높음';
+        subEl.textContent = '지역가입자 전환 대상 기준에 해당합니다.';
+        alertsEl.className = 'callout is-crimson';
+        alertsEl.textContent = res.reasons.join(' ');
+      } else if (res.status === 'warning') {
+        kpi.className = 'result-kpi is-warning';
+        titleEl.textContent = '유지 가능 (경계선 주의)';
+        subEl.textContent = '기준선에 근접해 변동 시 탈락할 수 있습니다.';
+        alertsEl.className = 'callout is-amber';
+        alertsEl.textContent = res.warnings.join(' ');
+      } else {
+        kpi.className = 'result-kpi is-positive';
+        titleEl.textContent = '피부양자 유지 가능';
+        subEl.textContent = '현재 입력된 조건에서는 요건을 충족합니다.';
+        alertsEl.className = 'callout is-emerald';
+        alertsEl.textContent = '소득·재산 기준을 모두 충족합니다. 다만 퇴직·이자 만기·임대 개시 등 변동이 생기면 매년 11월 재산정 전 다시 확인하세요.';
+      }
+
+      if (res.spouseCoDisqualificationRisk) {
+        spouseEl.style.display = 'block';
+        spouseEl.textContent =
+          '배우자 동반 탈락 주의: 부부 중 한 명이라도 피부양자 소득 요건을 초과하면 함께 등재된 배우자도 지역가입자로 동반 전환될 수 있습니다. 퇴직자라면 임의계속가입(최대 36개월) 대상 여부를 바로 확인하세요.';
+      } else {
+        spouseEl.style.display = 'none';
+      }
+    }
+
+    ids.forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', update);
+      document.getElementById(id)?.addEventListener('change', update);
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = presets[(btn as HTMLElement).dataset.preset as keyof typeof presets];
+        if (!p) return;
+        (document.getElementById('otherIncome') as HTMLInputElement).value = String(p.otherIncome);
+        (document.getElementById('financialIncome') as HTMLInputElement).value = String(p.financialIncome);
+        (document.getElementById('businessIncome') as HTMLInputElement).value = String(p.businessIncome);
+        (document.getElementById('hasBusinessReg') as HTMLInputElement).checked = p.hasBusinessReg;
+        (document.getElementById('propertyTaxBase') as HTMLInputElement).value = String(p.propertyTaxBase);
+        (document.getElementById('hasSpouse') as HTMLInputElement).checked = p.hasSpouse;
+        update();
+      });
+    });
+
+    update();
+  </script>
+</BaseLayout>

@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterCard from '../../components/NewsletterCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE } from '../../config/site';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((guide) => ({
+    params: { slug: guide.id },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const { Content } = await render(guide);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.data.title,
+    description: guide.data.description,
+    datePublished: guide.data.publishedAt,
+    dateModified: guide.data.updatedAt,
+    author: { '@type': 'Organization', name: SITE.siteName },
+    publisher: { '@type': 'Organization', name: SITE.siteName },
+    mainEntityOfPage: `${SITE.siteUrl}/guides/${guide.id}`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guide.data.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+<BaseLayout
+  title={guide.data.title}
+  description={guide.data.description}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div class="narrow-container">
+    <section class="calc-page-head">
+      <div class="breadcrumb">
+        <a href="/">홈</a> <span>/</span> <a href="/guides">가이드</a> <span>/</span> <span>{guide.data.category}</span>
+      </div>
+      <span class="badge" style="margin-bottom:8px;">{guide.data.category} · 기준일 {guide.data.updatedAt}</span>
+      <h1>{guide.data.title}</h1>
+      <p>{guide.data.description}</p>
+    </section>
+
+    <div class="callout is-emerald" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px;">
+      <div>
+        <strong>내 숫자로 바로 확인해 보세요:</strong> {guide.data.relatedCalculatorTitle}
+      </div>
+      <a class="btn btn-primary" href={guide.data.relatedCalculator}>계산기 바로 열기</a>
+    </div>
+
+    <article class="article-box">
+      <Content />
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <div class="faq-list">
+        {guide.data.faq.map((item) => (
+          <div class="faq-item">
+            <h3>Q. {item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </article>
+
+    <AdSlot />
+    <NewsletterCard />
+  </div>
+</BaseLayout>

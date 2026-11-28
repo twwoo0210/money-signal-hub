@@ -1,0 +1,55 @@
+export const SITE = {
+  siteName: '머니시그널 랩',
+  siteTagline: '2026년 최신 법령 기반 세금·연금·건보료 계산기 & 공식 가이드',
+  siteUrl: 'https://money-signal-hub.moneysignallab.workers.dev',
+  contactEmail: 'twwoo0210@yonsei.ac.kr',
+  adsensePublisherId: '',
+  googleSiteVerification: '',
+  naverSiteVerification: '',
+  newsletterUrl: '',
+  nepconUrl: '',
+  indexNowKey: 'moneysignallab2026indexnowkey01',
+};
+
+export const CALCULATORS = [
+  {
+    slug: 'yearend-card',
+    href: '/calculators/yearend-card',
+    badge: '12월 필수',
+    title: '2026 연말정산 카드·맞벌이 공제 계산기',
+    shortDesc: '총급여 25% 문턱, 신용·체크(15%·30%) 비율, 자녀 수별 기본 한도(+50만~100만)와 전통시장·대중교통 추가 한도를 계산합니다.',
+    category: '연말정산·세금',
+  },
+  {
+    slug: 'irp-pension-isa',
+    href: '/calculators/irp-pension-isa',
+    badge: '환급 최대 198만',
+    title: '연금저축·IRP·ISA 900만+300만 세액공제 계산기',
+    shortDesc: '총급여 5,500만 기준 16.5%/13.2% 세액공제 환급액, ISA 만기 60일 전환 300만 추가 공제 및 중도해지 손실 함정을 확인합니다.',
+    category: '연금·절세',
+  },
+  {
+    slug: 'nhis-dependent',
+    href: '/calculators/nhis-dependent',
+    badge: '은퇴·부부 필수',
+    title: '건강보험 피부양자 탈락 자가진단 계산기',
+    shortDesc: '연 합산소득 2,000만 원, 금융소득 1,000만 원 초과 전액 합산, 재산세 과세표준 5.4억·9억 기준과 부부 동반 탈락 위험을 진단합니다.',
+    category: '건보료·절세',
+  },
+  {
+    slug: 'national-pension',
+    href: '/calculators/national-pension',
+    badge: '2026 개정 반영',
+    title: '국민연금 조기수령·연기수령 & A값 감액 계산기',
+    shortDesc: '조기(-30%) vs 연기(+36%) 월 수령액과 나이별 누적 손익분기점, 2026년 A값+200만 원(519만 원) 소득감액 면제 기준을 계산합니다.',
+    category: '연금·노후',
+  },
+  {
+    slug: 'us-stock-tax',
+    href: '/calculators/us-stock-tax',
+    badge: '12월 말 마감',
+    title: '해외주식 양도소득세 250만 공제·손익통산 계산기',
+    shortDesc: '기본공제 250만 원, 지방세 포함 22% 세율, 연말 손실 종목 매도를 통한 손익통산 절세 효과를 미리 시뮬레이션합니다.',
+    category: '투자·세금',
+  },
+];

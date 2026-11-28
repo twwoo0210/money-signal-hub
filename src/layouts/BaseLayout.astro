@@ -1,0 +1,122 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  ogType?: 'website' | 'article';
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  jsonLd,
+  ogType = 'website',
+} = Astro.props;
+
+const fullTitle = title.includes(SITE.siteName) ? title : `${title} | ${SITE.siteName}`;
+const baseUrl = (Astro.site?.toString() || SITE.siteUrl).replace(/\/$/, '');
+const canonicalUrl = `${baseUrl}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
+const currentPath = Astro.url.pathname;
+const ldList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.siteName} RSS`} href="/rss.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="ko_KR" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    {SITE.googleSiteVerification && (
+      <meta name="google-site-verification" content={SITE.googleSiteVerification} />
+    )}
+    {SITE.naverSiteVerification && (
+      <meta name="naver-site-verification" content={SITE.naverSiteVerification} />
+    )}
+    {SITE.adsensePublisherId && (
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsensePublisherId}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+
+    {ldList.map((item) => (
+      <script type="application/ld+json" set:html={JSON.stringify(item)} />
+    ))}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark">M</span>
+          <span>{SITE.siteName}</span>
+        </a>
+        <nav class="nav-links" aria-label="주 메뉴">
+          <a href="/calculators/yearend-card" aria-current={currentPath.startsWith('/calculators') ? 'page' : undefined}>
+            계산기
+          </a>
+          <a href="/guides" aria-current={currentPath.startsWith('/guides') ? 'page' : undefined}>
+            세금·연금 가이드
+          </a>
+          <a href="/about" aria-current={currentPath === '/about' ? 'page' : undefined}>
+            소개
+          </a>
+          <a class="nav-cta" href="/newsletter">
+            절세 체크리스트
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <strong style="color:#fff;font-size:1.05rem;">{SITE.siteName}</strong>
+            <div style="margin-top:6px;color:#94a3b8;">{SITE.siteTagline}</div>
+          </div>
+          <div class="footer-links">
+            <a href="/about">소개</a>
+            <a href="/privacy">개인정보처리방침</a>
+            <a href="/terms">이용약관</a>
+            <a href="/contact">문의하기</a>
+            <a href="/rss.xml">RSS</a>
+            <a href="/sitemap-index.xml">Sitemap</a>
+          </div>
+        </div>
+        <div class="footer-disclaimer">
+          본 사이트의 계산기 결과와 해설 문서는 국세청·국민건강보험공단·국민연금공단의 공개 법령 및 안내 기준(2026년 기준)을 바탕으로 제작된 참고용 시뮬레이션입니다. 개별 세액·보험료 확정 및 신고 전에는 홈택스(hometax.go.kr), 국민건강보험공단(1577-1000), 국민연금공단(1355) 또는 세무 전문가의 최종 확인을 거치시기 바랍니다.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
