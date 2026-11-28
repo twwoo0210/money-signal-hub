@@ -411,3 +411,138 @@ export function calcUsStockTax({
     remainingDeductionRoom,
   };
 }
+
+/**
+ * 6. 2026년 퇴직소득세 & IRP 연금수령(30%·40% 감면) 계산기
+ */
+export function calcRetirementTax({
+  severancePay = 0,
+  serviceYears = 10,
+} = {}) {
+  const pay = clampNonNeg(severancePay);
+  const rawYears = Number(serviceYears);
+  const years = Number.isFinite(rawYears) && rawYears > 0 ? Math.ceil(rawYears) : 1;
+
+  let serviceDeduction = 0;
+  if (years <= 5) {
+    serviceDeduction = 1_000_000 * years;
+  } else if (years <= 10) {
+    serviceDeduction = 5_000_000 + 2_000_000 * (years - 5);
+  } else if (years <= 20) {
+    serviceDeduction = 15_000_000 + 2_500_000 * (years - 10);
+  } else {
+    serviceDeduction = 40_000_000 + 3_000_000 * (years - 20);
+  }
+
+  const convertedPay = Math.max(0, Math.round(((pay - serviceDeduction) / years) * 12));
+
+  let convertedDeduction = 0;
+  if (convertedPay <= 8_000_000) {
+    convertedDeduction = convertedPay;
+  } else if (convertedPay <= 70_000_000) {
+    convertedDeduction = 8_000_000 + Math.round((convertedPay - 8_000_000) * 0.60);
+  } else if (convertedPay <= 100_000_000) {
+    convertedDeduction = 45_200_000 + Math.round((convertedPay - 70_000_000) * 0.55);
+  } else if (convertedPay <= 300_000_000) {
+    convertedDeduction = 61_700_000 + Math.round((convertedPay - 100_000_000) * 0.45);
+  } else {
+    convertedDeduction = 151_700_000 + Math.round((convertedPay - 300_000_000) * 0.35);
+  }
+
+  const taxBase = Math.max(0, convertedPay - convertedDeduction);
+
+  let convertedTax = 0;
+  if (taxBase <= 14_000_000) {
+    convertedTax = Math.round(taxBase * 0.06);
+  } else if (taxBase <= 50_000_000) {
+    convertedTax = Math.round(taxBase * 0.15 - 1_260_000);
+  } else if (taxBase <= 88_000_000) {
+    convertedTax = Math.round(taxBase * 0.24 - 5_760_000);
+  } else if (taxBase <= 150_000_000) {
+    convertedTax = Math.round(taxBase * 0.35 - 15_440_000);
+  } else if (taxBase <= 300_000_000) {
+    convertedTax = Math.round(taxBase * 0.38 - 19_940_000);
+  } else if (taxBase <= 500_000_000) {
+    convertedTax = Math.round(taxBase * 0.40 - 25_940_000);
+  } else if (taxBase <= 1_000_000_000) {
+    convertedTax = Math.round(taxBase * 0.42 - 35_940_000);
+  } else {
+    convertedTax = Math.round(taxBase * 0.45 - 65_940_000);
+  }
+
+  const nationalTax = Math.max(0, Math.round((convertedTax * years) / 12));
+  const lumpSumTotalTax = Math.round(nationalTax * 1.1);
+  const netLumpSum = Math.max(0, pay - lumpSumTotalTax);
+  const effectiveTaxRate = pay > 0 ? lumpSumTotalTax / pay : 0;
+
+  const irpTax30 = Math.round(lumpSumTotalTax * 0.70);
+  const saved30 = lumpSumTotalTax - irpTax30;
+  const irpTax40 = Math.round(lumpSumTotalTax * 0.60);
+  const saved40 = lumpSumTotalTax - irpTax40;
+
+  return {
+    severancePay: pay,
+    serviceYears: years,
+    serviceDeduction,
+    convertedPay,
+    convertedDeduction,
+    taxBase,
+    convertedTax,
+    nationalTax,
+    lumpSumTotalTax,
+    netLumpSum,
+    effectiveTaxRate,
+    irpTax30,
+    saved30,
+    irpTax40,
+    saved40,
+  };
+}
+
+/**
+ * 7. 2026년 생애최초 주담대 LTV & 소액임차보증금 방공제 계산기
+ */
+export const MORTGAGE_REGIONS = {
+  seoul: { label: '서울특별시', isMetro: true, banggongje: 55_000_000 },
+  metro_overcrowded: { label: '수도권 과밀억제권역·세종·용인·화성·김포', isMetro: true, banggongje: 48_000_000 },
+  metro_other: { label: '수도권 기타(안산·광주·파주·이천·평택 등)', isMetro: true, banggongje: 28_000_000 },
+  regional_metro: { label: '비수도권 광역시(과밀·군 제외)', isMetro: false, banggongje: 28_000_000 },
+  other: { label: '그 외 비수도권 지역', isMetro: false, banggongje: 25_000_000 },
+};
+
+export function calcMortgageLtv({
+  housePrice = 0,
+  region = 'seoul',
+  isFirstHome = true,
+  useMciMcg = false,
+} = {}) {
+  const price = clampNonNeg(housePrice);
+  const regInfo = MORTGAGE_REGIONS[region] || MORTGAGE_REGIONS.seoul;
+  const firstHome = Boolean(isFirstHome);
+  const mci = Boolean(useMciMcg);
+
+  const ltvRate = firstHome ? (regInfo.isMetro ? 0.70 : 0.80) : 0.70;
+  const rawLtvAmount = Math.round(price * ltvRate);
+  const capApplied = firstHome && rawLtvAmount > 600_000_000;
+  const cappedAmount = firstHome ? Math.min(rawLtvAmount, 600_000_000) : rawLtvAmount;
+  const deductedBanggongje = mci ? 0 : regInfo.banggongje;
+  const finalLoanLimit = Math.max(0, cappedAmount - deductedBanggongje);
+  const requiredCash = Math.max(0, price - finalLoanLimit);
+
+  return {
+    housePrice: price,
+    region,
+    regionLabel: regInfo.label,
+    isMetro: regInfo.isMetro,
+    isFirstHome: firstHome,
+    useMciMcg: mci,
+    ltvRate,
+    rawLtvAmount,
+    capApplied,
+    cappedAmount,
+    regionBanggongje: regInfo.banggongje,
+    deductedBanggongje,
+    finalLoanLimit,
+    requiredCash,
+  };
+}

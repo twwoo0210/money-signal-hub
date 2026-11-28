@@ -1,61 +1,47 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../config/site';
+import NewsletterCard from '../components/NewsletterCard.astro';
+import { CALCULATORS } from '../config/site';
 
-const title = `무료 절세 체크리스트 & 주간 브리핑 — ${SITE.siteName}`;
+const title = '무료 절세 체크리스트 & 주간 브리핑 — 머니시그널 랩';
 const description =
-  '2026년 12월 31일 전 꼭 확인해야 할 연말정산·IRP·ISA·건보료 피부양자·해외주식 10대 마감 체크리스트와 심층 리포트 안내입니다.';
+  '이메일 입력 즉시 2026년 12월 31일 전 꼭 확인해야 할 연말정산·IRP·ISA·건보료 피부양자·해외주식 10대 마감 체크리스트를 열어볼 수 있습니다.';
 ---
 <BaseLayout title={title} description={description}>
   <div class="narrow-container">
     <section class="calc-page-head">
-      <div class="breadcrumb"><a href="/">홈</a> <span>/</span> <span>뉴스레터 & 리포트</span></div>
-      <span class="badge" style="margin-bottom:8px;">무료 체크리스트 · 심층 리포트</span>
+      <div class="breadcrumb">
+        <a href="/">홈</a> <span>/</span> <span>뉴스레터 & 체크리스트</span>
+      </div>
+      <span class="badge" style="margin-bottom:8px;">즉시 열람 · 주간 핵심 세법 브리핑</span>
       <h1>2026 연말 절세·연금·건보료 마감 체크리스트</h1>
       <p>
-        계산기로 확인한 내 숫자를 놓치지 않고 실제 환급·절세로 연결하기 위한 실전 마감 체크리스트와 주간 브리핑을 제공합니다.
+        계산기로 확인한 내 숫자를 놓치지 않고 실제 환급·절세로 연결하기 위한 10대 마감 체크리스트와 주간 브리핑을 무료로 제공합니다.
       </p>
     </section>
 
+    <NewsletterCard contextTitle="이메일을 입력하면 10대 마감 체크리스트가 즉시 열립니다" />
+
     <article class="article-box">
-      <h2>구독 시 바로 받아보는 10대 체크리스트 구성</h2>
+      <h2>체크리스트 및 주간 브리핑 포함 내역</h2>
       <ul>
         <li><strong>연말정산 카드 25% 전환표:</strong> 홈택스 미리보기에서 지금 체크카드·전통시장으로 갈아타야 할지 판정하는 3분 체크</li>
         <li><strong>연금저축·IRP·ISA 12월 입금 데드라인:</strong> 16.5%/13.2% 공제 한도(900만+300만)와 중도해지 역전 함정 피하기</li>
+        <li><strong>퇴직소득세·IRP 30~40% 감면표:</strong> 근속연수별 일시금 세율과 연금수령 절세액 비교</li>
         <li><strong>건강보험 피부양자 1,000만/5.4억 방어표:</strong> 11월 재산정 및 금융소득 초과 전 사전에 점검할 4가지</li>
-        <li><strong>국민연금 2026년 A값(519만 원 면제선) 체크:</strong> 조기·연기수령과 재취업 소득감액 동시 점검</li>
         <li><strong>해외주식 250만 원 비과세·T+1 결제 마감일:</strong> 12월 말 양도세 22% 절감을 위한 손익통산 타이밍</li>
       </ul>
 
-      <div class="callout is-emerald">
-        {SITE.newsletterUrl ? (
-          <div>
-            <strong>뉴스레터 구독 링크가 연결되어 있습니다.</strong><br />
-            <a class="btn btn-primary" style="margin-top:10px;" href={SITE.newsletterUrl} target="_blank" rel="noopener noreferrer">
-              메일리/뉴스레터 페이지에서 무료 받기 →
-            </a>
-          </div>
-        ) : (
-          <div>
-            <strong>뉴스레터 플랫폼(메일리/스티비) 연결 대기 중:</strong> 운영자가 <code>src/config/site.ts</code>의 <code>newsletterUrl</code>에 메일리·스티비 구독 URL을 입력하면 이 버튼이 즉시 외부 구독 폼으로 연결됩니다. 그전까지는 아래 이메일(<code>{SITE.contactEmail}</code>) 또는 5종 무료 계산기를 바로 이용해 주세요.
-          </div>
-        )}
+      <div class="callout is-emerald" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span>먼저 체크리스트 구성을 살펴보고 싶다면 바로 이동해 보세요.</span>
+        <a class="btn btn-outline" href="/checklist">인터랙티브 체크리스트 보기 →</a>
       </div>
 
-      {SITE.nepconUrl && (
-        <div class="callout" style="margin-top:16px;">
-          <strong>심층 구독 채널 (네이버 프리미엄콘텐츠):</strong> 매주 업데이트되는 세법·연금 실전 시트와 케이스 스터디는{' '}
-          <a href={SITE.nepconUrl} target="_blank" rel="noopener noreferrer">프리미엄콘텐츠 채널</a>에서 확인하실 수 있습니다.
-        </div>
-      )}
-
-      <h2>지금 바로 무료로 써볼 수 있는 계산기</h2>
+      <h2>지금 바로 무료로 써볼 수 있는 계산기 {CALCULATORS.length}종</h2>
       <ul>
-        <li><a href="/calculators/yearend-card">2026 연말정산 카드·맞벌이 공제 계산기</a></li>
-        <li><a href="/calculators/irp-pension-isa">연금저축·IRP·ISA 세액공제 계산기</a></li>
-        <li><a href="/calculators/nhis-dependent">건강보험 피부양자 탈락 자가진단 계산기</a></li>
-        <li><a href="/calculators/national-pension">국민연금 조기·연기수령 & A값 감액 계산기</a></li>
-        <li><a href="/calculators/us-stock-tax">해외주식 양도소득세 250만 공제 계산기</a></li>
+        {CALCULATORS.map((calc) => (
+          <li><a href={calc.href}>{calc.title}</a></li>
+        ))}
       </ul>
     </article>
   </div>

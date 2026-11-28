@@ -786,3 +786,107 @@ th {
   align-items: center;
   justify-content: center;
 }
+
+/* Inline email subscribe form */
+.newsletter-copy {
+  flex: 1 1 320px;
+}
+
+.subscribe-form {
+  flex: 1 1 340px;
+  max-width: 460px;
+  width: 100%;
+}
+
+.subscribe-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.subscribe-row input[type='email'] {
+  flex: 1 1 210px;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+
+.subscribe-row input[type='email']:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+}
+
+.subscribe-msg {
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: 1.2em;
+}
+
+.subscribe-msg.is-ok {
+  color: var(--emerald);
+}
+
+.subscribe-msg.is-error {
+  color: var(--crimson);
+}
+
+/* Share result button */
+.share-wrap {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.share-btn {
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.share-feedback {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--emerald);
+  min-height: 1.1em;
+}
+
+/* Interactive deadline checklist */
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.checklist-item input[type='checkbox'] {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--navy);
+  flex-shrink: 0;
+}
+
+.checklist-item.is-done {
+  background: var(--emerald-bg);
+  border-color: #a7f3d0;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+}

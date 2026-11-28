@@ -10,16 +10,16 @@ const guides = (await getCollection('guides')).sort((a, b) =>
 
 const grouped = [
   {
-    label: '연말정산·세금',
+    label: '연말정산·세금·투자',
     items: guides.filter((g) => g.data.category === '연말정산·세금' || g.data.category === '투자·세금'),
   },
   {
-    label: '연금·노후',
+    label: '연금·퇴직·노후',
     items: guides.filter((g) => g.data.category === '연금·절세' || g.data.category === '연금·노후'),
   },
   {
-    label: '건보료·절세',
-    items: guides.filter((g) => g.data.category === '건보료·절세'),
+    label: '부동산·건보료',
+    items: guides.filter((g) => g.data.category === '건보료·절세' || g.data.category === '부동산·건보료'),
   },
 ];
 
@@ -39,15 +39,15 @@ const jsonLd = {
   <section class="hero">
     <div class="container">
       <span class="hero-badge">2026년 최신 법령 반영 · 회원가입 없이 무료 계산</span>
-      <h1>직접 숫자를 넣어 확인하는<br />2026 세금·연금·건보료 계산 허브</h1>
+      <h1>직접 숫자를 넣어 확인하는<br />2026 세금·연금·건보료·대출 계산 허브</h1>
       <p>
-        총급여 25% 카드 공제 문턱, 연금저축·IRP·ISA 1,200만 원 세액공제, 건보 피부양자 탈락선, 국민연금 A값 감액, 해외주식 양도세 손익통산까지 국세청·공단 공식 기준으로 즉시 계산해 보세요.
+        연말정산 카드 25% 문턱, IRP·ISA 1,200만 원 세액공제, 퇴직소득세 감면, 건보 피부양자, 국민연금 A값, 해외주식 양도세, 생애최초 주담대 방공제까지 국세청·공단 공식 기준으로 즉시 계산해 보세요.
       </p>
       <div class="hero-actions">
         <a class="btn btn-light" href="/calculators/yearend-card">연말정산 카드 계산기</a>
         <a class="btn btn-outline-light" href="/calculators/irp-pension-isa">IRP·ISA 세액공제</a>
         <a class="btn btn-outline-light" href="/calculators/nhis-dependent">건보 피부양자 진단</a>
-        <a class="btn btn-outline-light" href="/guides">공식 가이드 전체 보기</a>
+        <a class="btn btn-outline-light" href="/checklist">12월 10대 마감 체크리스트</a>
       </div>
     </div>
   </section>
@@ -55,8 +55,8 @@ const jsonLd = {
   <section class="section">
     <div class="container">
       <div class="section-header">
-        <h2>2026년 핵심 금융 계산기 5종</h2>
-        <span class="section-sub">모바일·PC 즉시 계산 및 시나리오 프리셋 지원</span>
+        <h2>2026년 핵심 금융 계산기 {CALCULATORS.length}종</h2>
+        <span class="section-sub">모바일·PC 즉시 계산, 시나리오 프리셋 및 결과 요약 복사 지원</span>
       </div>
       <div class="grid-cards">
         {CALCULATORS.map((calc) => (

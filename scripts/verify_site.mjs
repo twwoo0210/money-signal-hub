@@ -9,6 +9,8 @@ const calcSlugs = [
   'nhis-dependent',
   'national-pension',
   'us-stock-tax',
+  'retirement-tax',
+  'mortgage-ltv',
 ];
 
 const guideSlugs = [
@@ -22,6 +24,12 @@ const guideSlugs = [
   'national-pension-income-reduction-2026',
   'us-stock-capital-gains-tax-2026',
   'rent-tax-credit-cash-receipt-2026',
+  'retirement-tax-irp-discount-2026',
+  'first-home-mortgage-ltv-banggongje-2026',
+  'comprehensive-real-estate-tax-2026',
+  'hometown-love-donation-tax-2026',
+  'year-end-dividend-vs-spring-dividend-2026',
+  'december-tax-deadline-calendar-2026',
 ];
 
 const requiredFiles = [
@@ -76,6 +84,7 @@ const staticRoutes = [
   ...calcSlugs.map((s) => `/calculators/${s}`),
   ...guideSlugs.map((s) => `/guides/${s}`),
   '/guides',
+  '/checklist',
   '/about',
   '/privacy',
   '/terms',
@@ -90,7 +99,6 @@ for (const route of staticRoutes) {
   }
 }
 
-// Collect all HTML files under dist/
 function walkHtml(dir) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -125,6 +133,9 @@ for (const file of htmlFiles) {
       errors.push(`${routeName}: leaked token "${bad}" in visible text`);
     }
   }
+  if (visible.includes('연결 대기 중')) {
+    errors.push(`${routeName}: placeholder text "연결 대기 중" still present`);
+  }
 
   if (deepContentRoutes.has(routeName)) {
     if (!html.includes('application/ld+json')) {
@@ -136,7 +147,6 @@ for (const file of htmlFiles) {
     }
   }
 
-  // Check internal href="/..." links
   const hrefMatches = html.matchAll(/href="(\/[^"]*)"/g);
   for (const m of hrefMatches) {
     const target = m[1];

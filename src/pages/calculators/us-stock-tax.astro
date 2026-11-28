@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsletterCard from '../../components/NewsletterCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import ShareResultButton from '../../components/ShareResultButton.astro';
 import { SITE } from '../../config/site';
 
 const title = '2026 해외주식 양도소득세 250만 원 공제·손익통산 계산기';
@@ -113,6 +114,7 @@ const jsonLd = [
         </ul>
 
         <div id="resStockNote" class="callout"></div>
+        <ShareResultButton calcTitle={title} />
       </div>
     </section>
 

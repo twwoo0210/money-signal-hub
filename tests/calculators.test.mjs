@@ -6,6 +6,8 @@ import {
   calcNhisDependent,
   calcNationalPension,
   calcUsStockTax,
+  calcRetirementTax,
+  calcMortgageLtv,
   A_VALUE_2026,
   NPS_NO_REDUCTION_LIMIT_2026,
 } from '../src/lib/calculators.mjs';
@@ -156,4 +158,43 @@ test('5. calcUsStockTax: 2.5M basic deduction, 22% rate, and loss harvesting sav
   assert.equal(res.projectedTax, 550_000); // (5M - 2.5M) * 22%
   assert.equal(res.taxSavedByPlannedOffset, 1_100_000);
   assert.equal(res.remainingDeductionRoom, 0);
+});
+
+test('6. calcRetirementTax: 10y 100M & 20y 200M service/converted deduction + IRP 30%/40% discount', () => {
+  const r10 = calcRetirementTax({ severancePay: 100_000_000, serviceYears: 9.2 }); // ceil -> 10y
+  assert.equal(r10.serviceYears, 10);
+  assert.equal(r10.serviceDeduction, 15_000_000);
+  assert.equal(r10.convertedPay, 102_000_000); // ((100M - 15M) / 10) * 12
+  assert.equal(r10.convertedDeduction, 62_600_000); // 61.7M + (102M - 100M)*0.45
+  assert.equal(r10.taxBase, 39_400_000);
+  assert.equal(r10.convertedTax, 4_650_000); // 39.4M * 0.15 - 1.26M
+  assert.equal(r10.nationalTax, 3_875_000); // 4.65M * 10 / 12
+  assert.equal(r10.lumpSumTotalTax, 4_262_500);
+  assert.equal(r10.irpTax30, 2_983_750);
+  assert.equal(r10.irpTax40, 2_557_500);
+
+  const r20 = calcRetirementTax({ severancePay: 200_000_000, serviceYears: 20 });
+  assert.equal(r20.serviceDeduction, 40_000_000);
+  assert.ok(r20.lumpSumTotalTax > 0 && r20.saved40 > r20.saved30);
+});
+
+test('7. calcMortgageLtv: Seoul 70% - 55M banggongje, MCI/MCG bypass, 600M cap, non-metro 80%', () => {
+  const seoul6 = calcMortgageLtv({ housePrice: 600_000_000, region: 'seoul', isFirstHome: true, useMciMcg: false });
+  assert.equal(seoul6.ltvRate, 0.70);
+  assert.equal(seoul6.rawLtvAmount, 420_000_000);
+  assert.equal(seoul6.deductedBanggongje, 55_000_000);
+  assert.equal(seoul6.finalLoanLimit, 365_000_000);
+  assert.equal(seoul6.requiredCash, 235_000_000);
+
+  const seoulMci = calcMortgageLtv({ housePrice: 600_000_000, region: 'seoul', isFirstHome: true, useMciMcg: true });
+  assert.equal(seoulMci.finalLoanLimit, 420_000_000);
+
+  const seoul10 = calcMortgageLtv({ housePrice: 1_000_000_000, region: 'seoul', isFirstHome: true, useMciMcg: false });
+  assert.equal(seoul10.capApplied, true);
+  assert.equal(seoul10.cappedAmount, 600_000_000);
+  assert.equal(seoul10.finalLoanLimit, 545_000_000);
+
+  const nonMetro = calcMortgageLtv({ housePrice: 400_000_000, region: 'other', isFirstHome: true, useMciMcg: false });
+  assert.equal(nonMetro.ltvRate, 0.80);
+  assert.equal(nonMetro.finalLoanLimit, 295_000_000); // 320M - 25M
 });

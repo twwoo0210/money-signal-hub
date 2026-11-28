@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsletterCard from '../../components/NewsletterCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import ShareResultButton from '../../components/ShareResultButton.astro';
 import { SITE } from '../../config/site';
 
 const title = '2026 국민연금 조기수령·연기수령 손익분기점 & A값 감액 계산기';
@@ -124,6 +125,7 @@ const jsonLd = [
         </ul>
 
         <div id="resIncomeCheck" class="callout"></div>
+        <ShareResultButton calcTitle={title} />
       </div>
     </section>
 

@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsletterCard from '../../components/NewsletterCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import ShareResultButton from '../../components/ShareResultButton.astro';
 import { SITE } from '../../config/site';
 
 const title = '2026 연금저축·IRP·ISA 900만+300만 세액공제 계산기';
@@ -130,6 +131,7 @@ const jsonLd = [
         </ul>
 
         <div id="earlyBox" class="callout is-amber"></div>
+        <ShareResultButton calcTitle={title} />
       </div>
     </section>
 

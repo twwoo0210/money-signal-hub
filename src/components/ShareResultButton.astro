@@ -1,0 +1,56 @@
+---
+interface Props {
+  calcTitle: string;
+}
+
+const { calcTitle } = Astro.props;
+---
+<div class="share-wrap">
+  <button type="button" class="btn btn-outline share-btn" data-share-calc={calcTitle}>
+    결과 요약 복사 (카톡·단톡방 공유)
+  </button>
+  <span class="share-feedback" data-share-feedback aria-live="polite"></span>
+</div>
+
+<script>
+  document.querySelectorAll('[data-share-calc]').forEach((btn) => {
+    if ((btn as HTMLElement).dataset.bound === '1') return;
+    (btn as HTMLElement).dataset.bound = '1';
+
+    btn.addEventListener('click', async () => {
+      const panel = btn.closest('.result-panel');
+      const feedback = panel?.querySelector('[data-share-feedback]') as HTMLElement | null;
+      const calcTitle = (btn as HTMLElement).dataset.shareCalc || document.title;
+      const kpiLabel = panel?.querySelector('.result-kpi-label')?.textContent?.trim() || '계산 결과';
+      const kpiVal = panel?.querySelector('.result-kpi-value')?.textContent?.trim() || '';
+      const lines = Array.from(panel?.querySelectorAll('.result-list li') || []).map((li) => {
+        const spans = li.querySelectorAll('span, strong');
+        if (spans.length >= 2) {
+          return `- ${spans[0].textContent?.trim()}: ${spans[spans.length - 1].textContent?.trim()}`;
+        }
+        return `- ${li.textContent?.trim()}`;
+      });
+
+      const summary = [
+        `[${calcTitle}]`,
+        `${kpiLabel}: ${kpiVal}`,
+        ...lines,
+        `직접 계산해 보기: ${window.location.href}`,
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        if (feedback) {
+          feedback.textContent = '복사 완료! 카톡·메모장에 붙여넣으세요.';
+          setTimeout(() => {
+            feedback.textContent = '';
+          }, 2500);
+        }
+      } catch (_) {
+        if (feedback) {
+          feedback.textContent = '브라우저 권한으로 자동 복사가 제한되었습니다.';
+        }
+      }
+    });
+  });
+</script>

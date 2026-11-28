@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsletterCard from '../../components/NewsletterCard.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import ShareResultButton from '../../components/ShareResultButton.astro';
 import { SITE } from '../../config/site';
 
 const title = '2026 연말정산 신용카드·체크카드·맞벌이 공제 계산기';
@@ -156,6 +157,7 @@ const jsonLd = [
         </ul>
 
         <div id="resRecommendation" class="callout is-emerald"></div>
+        <ShareResultButton calcTitle={title} />
       </div>
     </section>
 

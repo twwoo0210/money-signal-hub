@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterCard from '../../components/NewsletterCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ShareResultButton from '../../components/ShareResultButton.astro';
+import { SITE } from '../../config/site';
+
+const title = '2026 퇴직소득세 & IRP 연금수령(30%·40% 감면) 계산기';
+const description =
+  '2026년 국세청 근속연수공제와 환산급여공제 기준을 반영해 퇴직금 일시금 수령 시 퇴직소득세와 IRP 이체 후 연금수령 시 30~40% 세액 감면 절세액을 즉시 계산합니다.';
+
+const faq = [
+  {
+    q: '퇴직금을 IRP로 받으면 무조건 세금을 30~40% 깎아주나요?',
+    a: '일시금으로 찾지 않고 만 55세 이후 연금수령한도 이내에서 연금으로 인출할 때만 감면이 적용됩니다. 연금수령 1~10년차는 당초 퇴직소득세율의 70%(30% 감면), 11년차 이후에는 60%(40% 감면)만 과세됩니다.',
+  },
+  {
+    q: '근속연수가 9년 2개월이면 9년으로 계산하나요, 10년으로 계산하나요?',
+    a: '소득세법상 근속연수에 1년 미만의 기간이 있으면 1년으로 올림(절상)하여 계산합니다. 따라서 9년 2개월은 10년 근속으로 인정받아 근속연수공제 1,500만 원이 적용됩니다.',
+  },
+  {
+    q: '퇴직금을 IRP에 넣었다가 급전이 필요해 중도 해지하면 불이익이 있나요?',
+    a: '퇴직금 원금 자체에는 개인 추가납입 세액공제분처럼 16.5% 기타소득세가 부과되는 것이 아니라 원래 내야 할 일시금 퇴직소득세가 부과됩니다. 다만 퇴직금을 굴려 생긴 운용수익에는 16.5% 기타소득세가 부과되며, IRP는 원칙적으로 전액 해지만 가능하므로 주의해야 합니다.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    url: `${SITE.siteUrl}/calculators/retirement-tax`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <section class="calc-page-head">
+      <div class="breadcrumb">
+        <a href="/">홈</a> <span>/</span> <span>계산기</span> <span>/</span> <span>퇴직소득세 & IRP 감면</span>
+      </div>
+      <span class="badge" style="margin-bottom:8px;">국세청 근속·환산급여공제 · IRP 30~40% 감면</span>
+      <h1>{title}</h1>
+      <p>
+        퇴직금 총액과 근속연수를 입력하면 일시금 수령 시 퇴직소득세(지방소득세 포함)와 IRP 연금수령 전환 시 절세액을 비교합니다.
+      </p>
+    </section>
+
+    <section class="calc-grid" aria-label="퇴직소득세 및 IRP 연금수령 감면 계산기">
+      <div class="calc-panel">
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-preset="y5_50">근속 5년 · 퇴직금 5,000만</button>
+          <button type="button" class="preset-btn" data-preset="y10_100">근속 10년 · 퇴직금 1억</button>
+          <button type="button" class="preset-btn" data-preset="y20_250">근속 20년 · 퇴직금 2.5억</button>
+        </div>
+
+        <div class="field">
+          <label for="severancePay">퇴직금 총액 (세전) <span class="field-hint">단위: 만 원</span></label>
+          <div class="input-wrap">
+            <input id="severancePay" type="number" min="0" step="500" value="10000" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="serviceYears">총 근속연수 <span class="field-hint">1년 미만 올림(예: 9.2년 → 10년)</span></label>
+          <div class="input-wrap">
+            <input id="serviceYears" type="number" min="1" max="50" step="0.5" value="10" />
+            <span class="input-unit">년</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-panel" aria-live="polite">
+        <div class="result-kpi is-positive">
+          <div class="result-kpi-label">일시금 수령 시 총 퇴직소득세 (지방소득세 포함)</div>
+          <div id="resLumpTax" class="result-kpi-value">0원</div>
+          <div id="resNetPay" style="font-size:0.9rem;color:#065f46;font-weight:700;margin-top:4px;"></div>
+        </div>
+
+        <ul class="result-list">
+          <li><span>근속연수공제액 (<span id="resYearsCeil">10</span>년 기준)</span><strong id="resServiceDed">0원</strong></li>
+          <li><span>환산급여 / 환산급여공제</span><strong id="resConverted">-</strong></li>
+          <li><span>IRP 연금수령 1~10년차 (30% 감면)</span><strong id="resIrp30">-</strong></li>
+          <li><span>IRP 연금수령 11년차~ (40% 감면)</span><strong id="resIrp40">-</strong></li>
+        </ul>
+
+        <div id="resRetireTip" class="callout is-emerald"></div>
+        <ShareResultButton calcTitle={title} />
+      </div>
+    </section>
+
+    <NewsletterCard contextTitle="퇴직금 IRP 수령 전 체크할 10대 절세·건보료 마감 리스트 받기" />
+    <AdSlot />
+
+    <article class="article-box">
+      <h2>퇴직소득세 계산 3단계 구조 (근속연수공제 + 환산급여공제)</h2>
+      <p>
+        퇴직소득은 10년, 20년에 걸쳐 형성된 소득이 퇴직 시점에 한꺼번에 지급되므로, 일반 근로·사업소득과 합산하지 않고 별도 분류과세합니다.
+        게다가 세율 구간이 지나치게 치솟는 것을 막기 위해 근속연수로 나누어 1년 치 급여 수준으로 환산한 뒤 세율을 적용하고 다시 근속연수를 곱하는 <strong>연분연승법</strong>을 사용합니다.
+      </p>
+      <p>
+        핵심 공제는 두 가지입니다. 1차로 근속연수에 따라 <strong>근속연수공제</strong>를 뺀 뒤, 남은 금액을 근속연수로 나누고 12를 곱해 <strong>환산급여</strong>를 구합니다.
+        2차로 이 환산급여에서 구간별 <strong>환산급여공제</strong>(최대 1억 5,170만 원 + 3억 초과분 35%)를 차감한 과세표준에 기본세율(6~45%)을 적용하고, 다시 `(산출세액 × 근속연수) ÷ 12`로 되돌려 최종 퇴직소득세를 확정합니다.
+      </p>
+
+      <h2>국세청 근속연수공제 & 환산급여공제 공식 기준표</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>적용 구간</th>
+              <th>공제 금액 산식</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="4">근속연수공제</td>
+              <td>5년 이하</td>
+              <td>100만 원 × 근속연수</td>
+            </tr>
+            <tr>
+              <td>5년 초과 ~ 10년 이하</td>
+              <td>500만 원 + 200만 원 × (근속연수 - 5)</td>
+            </tr>
+            <tr>
+              <td>10년 초과 ~ 20년 이하</td>
+              <td>1,500만 원 + 250만 원 × (근속연수 - 10)</td>
+            </tr>
+            <tr>
+              <td>20년 초과</td>
+              <td>4,000만 원 + 300만 원 × (근속연수 - 20)</td>
+            </tr>
+            <tr>
+              <td rowspan="5">환산급여공제</td>
+              <td>800만 원 이하</td>
+              <td>환산급여 100% 공제</td>
+            </tr>
+            <tr>
+              <td>800만 초과 ~ 7,000만 이하</td>
+              <td>800만 원 + 초과분의 60%</td>
+            </tr>
+            <tr>
+              <td>7,000만 초과 ~ 1억 이하</td>
+              <td>4,520만 원 + 초과분의 55%</td>
+            </tr>
+            <tr>
+              <td>1억 초과 ~ 3억 이하</td>
+              <td>6,170만 원 + 초과분의 45%</td>
+            </tr>
+            <tr>
+              <td>3억 초과</td>
+              <td>1억 5,170만 원 + 초과분의 35%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>IRP 연금수령 시 30~40% 세액 감면과 과세이연 효과</h2>
+      <p>
+        퇴직금을 일반 계좌로 일시금 수령하면 회사가 위 퇴직소득세를 원천징수한 뒤 나머지 금액만 입금합니다.
+        반면 <strong>IRP(개인형 퇴직연금) 계좌로 이체</strong>하면 세금을 한 푼도 떼지 않은 세전 퇴직금 100%가 입금되어 세금 몫까지 함께 굴릴 수 있는 <strong>과세이연 효과</strong>가 생깁니다.
+        이후 만 55세부터 연금수령한도 내에서 인출할 때는 연금수령 1~10년차까지 원래 세율의 <strong>70%(30% 감면)</strong>, 11년차 이후부터는 <strong>60%(40% 감면)</strong>만 납부하면 됩니다.
+      </p>
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <div class="faq-list">
+        {faq.map((item) => (
+          <div class="faq-item">
+            <h3>Q. {item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2>함께 보면 좋은 공식 가이드</h2>
+      <ul>
+        <li><a href="/guides/retirement-tax-irp-discount-2026">퇴직금 일시금 vs IRP 연금수령: 퇴직소득세 30~40% 감면과 건보료 주의점</a></li>
+        <li><a href="/calculators/nhis-dependent">건강보험 피부양자 탈락 자가진단 계산기</a></li>
+        <li><a href="/calculators/irp-pension-isa">연금저축·IRP·ISA 세액공제 계산기</a></li>
+      </ul>
+      <p style="font-size:0.86rem;color:#64748b;">
+        근거 출처: 소득세법 제48조·제55조·제129조 및 국세청(nts.go.kr) 퇴직소득세 계산 기준.
+      </p>
+    </article>
+  </div>
+
+  <script>
+    import { calcRetirementTax } from '../../lib/calculators.mjs';
+
+    const presets = {
+      y5_50: { severancePay: 5000, serviceYears: 5 },
+      y10_100: { severancePay: 10000, serviceYears: 10 },
+      y20_250: { severancePay: 25000, serviceYears: 20 },
+    };
+    const fmt = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`;
+
+    function update() {
+      const severancePay = Number((document.getElementById('severancePay') as HTMLInputElement).value || 0) * 10000;
+      const serviceYears = Number((document.getElementById('serviceYears') as HTMLInputElement).value || 1);
+      const res = calcRetirementTax({ severancePay, serviceYears });
+
+      document.getElementById('resLumpTax')!.textContent = fmt(res.lumpSumTotalTax);
+      document.getElementById('resNetPay')!.textContent =
+        `일시금 실수령액: ${fmt(res.netLumpSum)} (실효세율 ${(res.effectiveTaxRate * 100).toFixed(2)}%)`;
+      document.getElementById('resYearsCeil')!.textContent = String(res.serviceYears);
+      document.getElementById('resServiceDed')!.textContent = fmt(res.serviceDeduction);
+      document.getElementById('resConverted')!.textContent = `${fmt(res.convertedPay)} / ${fmt(res.convertedDeduction)}`;
+      document.getElementById('resIrp30')!.textContent = `${fmt(res.irpTax30)} (절세 ${fmt(res.saved30)})`;
+      document.getElementById('resIrp40')!.textContent = `${fmt(res.irpTax40)} (절세 ${fmt(res.saved40)})`;
+
+      document.getElementById('resRetireTip')!.textContent =
+        `IRP로 이체해 55세 이후 연금 수령 시 1~10년차 기준 ${fmt(res.saved30)}, 11년차 이후 기준 최대 ${fmt(res.saved40)}의 퇴직소득세를 감면받을 수 있으며, 퇴직금은 건강보험 피부양자 소득 산정(공적연금만 합산)에서 제외됩니다.`;
+    }
+
+    ['severancePay', 'serviceYears'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', update);
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = presets[(btn as HTMLElement).dataset.preset as keyof typeof presets];
+        if (!p) return;
+        (document.getElementById('severancePay') as HTMLInputElement).value = String(p.severancePay);
+        (document.getElementById('serviceYears') as HTMLInputElement).value = String(p.serviceYears);
+        update();
+      });
+    });
+
+    update();
+  </script>
+</BaseLayout>

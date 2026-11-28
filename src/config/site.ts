@@ -52,4 +52,20 @@ export const CALCULATORS = [
     shortDesc: '기본공제 250만 원, 지방세 포함 22% 세율, 연말 손실 종목 매도를 통한 손익통산 절세 효과를 미리 시뮬레이션합니다.',
     category: '투자·세금',
   },
+  {
+    slug: 'retirement-tax',
+    href: '/calculators/retirement-tax',
+    badge: 'IRP 30~40% 감면',
+    title: '퇴직소득세 & IRP 연금수령 절세 계산기',
+    shortDesc: '2026년 국세청 근속연수공제·환산급여공제를 반영해 일시금 퇴직소득세와 IRP 연금수령 시 30~40% 감면 세액을 비교합니다.',
+    category: '연금·노후',
+  },
+  {
+    slug: 'mortgage-ltv',
+    href: '/calculators/mortgage-ltv',
+    badge: '서울 5,500만 반영',
+    title: '생애최초 주담대 LTV & 소액임차보증금 방공제 계산기',
+    shortDesc: '수도권(LTV 70%)·비수도권(80%), 6억 한도, 서울 5,500만·과밀 4,800만 방공제 차감액 및 MCI·MCG 보증 차이를 계산합니다.',
+    category: '부동산·건보료',
+  },
 ];
