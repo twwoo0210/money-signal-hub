@@ -10,6 +10,12 @@ const { calcTitle } = Astro.props;
     결과 요약 복사 (카톡·단톡방 공유)
   </button>
   <span class="share-feedback" data-share-feedback aria-live="polite"></span>
+  <a
+    href="/toolkit"
+    style="font-size:0.84rem;font-weight:700;color:#1e3a8a;text-align:center;display:block;margin-top:2px;"
+  >
+    부부 합산·전체 항목을 한 파일로? 2026 통합 절세 엑셀 시뮬레이터 보기 →
+  </a>
 </div>
 
 <script>
@@ -40,6 +46,18 @@ const { calcTitle } = Astro.props;
 
       try {
         await navigator.clipboard.writeText(summary);
+        try {
+          const host = window.location.hostname;
+          if (host !== 'localhost' && host !== '127.0.0.1' && navigator.sendBeacon) {
+            navigator.sendBeacon(
+              '/api/event',
+              new Blob([JSON.stringify({ eventType: 'share_copy', path: window.location.pathname })], {
+                type: 'application/json',
+              })
+            );
+          }
+        } catch (_) {}
+
         if (feedback) {
           feedback.textContent = '복사 완료! 카톡·메모장에 붙여넣으세요.';
           setTimeout(() => {

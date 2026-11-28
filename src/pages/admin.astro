@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = '운영자 대시보드 — 머니시그널 랩';
+const description = '머니시그널 랩 실시간 트래픽·구독자·구매대기 리드 현황 관리 콘솔입니다.';
+---
+<BaseLayout title={title} description={description} noindex={true}>
+  <div class="container" style="padding-top:28px;padding-bottom:40px;">
+    <h1 style="margin:0 0 8px;">운영자 수익화 & 트래픽 대시보드</h1>
+    <p style="margin:0 0 22px;color:#475569;">
+      Cloudflare D1에 실시간 기록된 페이지뷰, 공유 클릭, 무료 구독자, 엑셀 툴킷 구매대기 리드를 조회하고 CSV로 내보냅니다.
+    </p>
+
+    <div id="authCard" class="card" style="max-width:480px;margin-bottom:24px;">
+      <form id="adminAuthForm">
+        <label for="adminTokenInput" style="display:block;font-weight:700;margin-bottom:8px;">관리자 토큰 입력 (`ADMIN_TOKEN`)</label>
+        <div class="subscribe-row">
+          <input
+            id="adminTokenInput"
+            type="password"
+            required
+            placeholder="00_PRIVATE_ADMIN_ACCESS.md의 토큰 입력"
+            style="flex:1;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.95rem;"
+          />
+          <button type="submit" class="btn btn-primary">로그인</button>
+        </div>
+        <p id="authErr" class="subscribe-msg is-error" style="margin-top:8px;"></p>
+      </form>
+    </div>
+
+    <div id="dashRoot" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="refreshBtn" class="btn btn-outline">새로고침</button>
+          <button type="button" id="dlSubCsvBtn" class="btn btn-primary">구독자 CSV 다운로드</button>
+          <button type="button" id="dlWaitCsvBtn" class="btn btn-primary">구매대기 CSV 다운로드</button>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-outline">로그아웃</button>
+      </div>
+
+      <div class="grid-cards" style="margin-bottom:24px;">
+        <div class="card">
+          <span class="badge">누적 트래픽</span>
+          <div id="kpiPv" style="font-size:2rem;font-weight:800;">0</div>
+          <p>총 페이지뷰 (D1 집계)</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-emerald">바이럴 공유</span>
+          <div id="kpiShare" style="font-size:2rem;font-weight:800;">0</div>
+          <p>카톡·결과 요약 복사 횟수</p>
+        </div>
+        <div class="card">
+          <span class="badge">리드 확보</span>
+          <div id="kpiSub" style="font-size:2rem;font-weight:800;">0</div>
+          <p>무료 이메일 구독자 수</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-amber">유료 상품 리드</span>
+          <div id="kpiWait" style="font-size:2rem;font-weight:800;">0</div>
+          <p>엑셀 툴킷 얼리버드 대기</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <h2 style="margin:0 0 10px;font-size:1.2rem;">인기 페이지 TOP 15 (페이지뷰 · 공유)</h2>
+        <div class="table-wrap" style="margin:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>경로</th>
+                <th>페이지뷰</th>
+                <th>공유 복사</th>
+              </tr>
+            </thead>
+            <tbody id="topPagesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <h2 style="margin:0 0 10px;font-size:1.2rem;">최근 14일 일별 추이 (KST)</h2>
+        <div class="table-wrap" style="margin:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>페이지뷰</th>
+                <th>공유</th>
+                <th>구독</th>
+                <th>구매대기</th>
+              </tr>
+            </thead>
+            <tbody id="dailyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-cards">
+        <div class="card">
+          <h2 style="margin:0 0 10px;font-size:1.15rem;">최근 무료 구독자</h2>
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr><th>이메일</th><th>유입 경로</th><th>일시</th></tr>
+              </thead>
+              <tbody id="subBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 10px;font-size:1.15rem;">최근 엑셀 툴킷 구매대기</h2>
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr><th>이메일</th><th>상품</th><th>일시</th></tr>
+              </thead>
+              <tbody id="waitBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'msl_admin_token_v1';
+    const authCard = document.getElementById('authCard')!;
+    const dashRoot = document.getElementById('dashRoot')!;
+    const authErr = document.getElementById('authErr')!;
+    const tokenInput = document.getElementById('adminTokenInput') as HTMLInputElement;
+
+    function getToken() {
+      return sessionStorage.getItem(TOKEN_KEY) || '';
+    }
+
+    function escapeHtml(s: unknown) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    async function loadDashboard() {
+      const tok = getToken();
+      if (!tok) {
+        authCard.style.display = 'block';
+        dashRoot.style.display = 'none';
+        return;
+      }
+
+      authErr.textContent = '';
+      const res = await fetch('/api/admin/overview', {
+        headers: { Authorization: `Bearer ${tok}` },
+      });
+      if (res.status === 401) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        authCard.style.display = 'block';
+        dashRoot.style.display = 'none';
+        authErr.textContent = '토큰이 올바르지 않습니다. 다시 확인해 주세요.';
+        return;
+      }
+      const data = await res.json();
+      if (!data.ok) {
+        authErr.textContent = data.error || '데이터 조회 실패';
+        return;
+      }
+
+      authCard.style.display = 'none';
+      dashRoot.style.display = 'block';
+
+      document.getElementById('kpiPv')!.textContent = Number(data.totals?.pageviews || 0).toLocaleString('ko-KR');
+      document.getElementById('kpiShare')!.textContent = Number(data.totals?.shares || 0).toLocaleString('ko-KR');
+      document.getElementById('kpiSub')!.textContent = Number(data.totals?.subscribers || 0).toLocaleString('ko-KR');
+      document.getElementById('kpiWait')!.textContent = Number(data.totals?.waitlist || 0).toLocaleString('ko-KR');
+
+      document.getElementById('topPagesBody')!.innerHTML = (data.topPages || [])
+        .map(
+          (r: any) =>
+            `<tr><td>${escapeHtml(r.path)}</td><td>${Number(r.pageviews || 0)}</td><td>${Number(r.shares || 0)}</td></tr>`
+        )
+        .join('') || '<tr><td colspan="3">아직 집계된 데이터가 없습니다.</td></tr>';
+
+      document.getElementById('dailyBody')!.innerHTML = (data.daily || [])
+        .map(
+          (r: any) =>
+            `<tr><td>${escapeHtml(r.day)}</td><td>${Number(r.pageviews || 0)}</td><td>${Number(r.shares || 0)}</td><td>${Number(r.subscribes || 0)}</td><td>${Number(r.waitlist || 0)}</td></tr>`
+        )
+        .join('') || '<tr><td colspan="5">아직 일별 데이터가 없습니다.</td></tr>';
+
+      document.getElementById('subBody')!.innerHTML = (data.recentSubscribers || [])
+        .map(
+          (r: any) =>
+            `<tr><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.source_path)}</td><td>${escapeHtml(String(r.created_at || '').slice(0, 16))}</td></tr>`
+        )
+        .join('') || '<tr><td colspan="3">아직 구독자가 없습니다.</td></tr>';
+
+      document.getElementById('waitBody')!.innerHTML = (data.recentWaitlist || [])
+        .map(
+          (r: any) =>
+            `<tr><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.product_slug)}</td><td>${escapeHtml(String(r.created_at || '').slice(0, 16))}</td></tr>`
+        )
+        .join('') || '<tr><td colspan="3">아직 구매대기 리드가 없습니다.</td></tr>';
+    }
+
+    async function downloadCsv(url: string, filename: string) {
+      const tok = getToken();
+      if (!tok) return;
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${tok}` } });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById('adminAuthForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = tokenInput.value.trim();
+      if (!val) return;
+      sessionStorage.setItem(TOKEN_KEY, val);
+      tokenInput.value = '';
+      loadDashboard();
+    });
+
+    document.getElementById('refreshBtn')?.addEventListener('click', loadDashboard);
+    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+      sessionStorage.removeItem(TOKEN_KEY);
+      loadDashboard();
+    });
+    document.getElementById('dlSubCsvBtn')?.addEventListener('click', () =>
+      downloadCsv('/api/subscribers?format=csv', 'subscribers.csv')
+    );
+    document.getElementById('dlWaitCsvBtn')?.addEventListener('click', () =>
+      downloadCsv('/api/subscribers?type=waitlist&format=csv', 'waitlist.csv')
+    );
+
+    loadDashboard();
+  </script>
+</BaseLayout>

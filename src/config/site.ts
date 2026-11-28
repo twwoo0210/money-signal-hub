@@ -8,6 +8,8 @@ export const SITE = {
   naverSiteVerification: '',
   newsletterUrl: '',
   nepconUrl: '',
+  productCheckoutUrl: '',
+  ogImage: '/og-card.png',
   indexNowKey: 'moneysignallab2026indexnowkey01',
 };
 

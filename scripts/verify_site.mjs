@@ -38,6 +38,7 @@ const requiredFiles = [
   'rss.xml',
   'robots.txt',
   'ads.txt',
+  'og-card.png',
   'moneysignallab2026indexnowkey01.txt',
 ];
 
@@ -85,6 +86,8 @@ const staticRoutes = [
   ...guideSlugs.map((s) => `/guides/${s}`),
   '/guides',
   '/checklist',
+  '/toolkit',
+  '/admin',
   '/about',
   '/privacy',
   '/terms',
@@ -113,6 +116,7 @@ const htmlFiles = walkHtml(distDir);
 const deepContentRoutes = new Set([
   ...calcSlugs.map((s) => `/calculators/${s}`),
   ...guideSlugs.map((s) => `/guides/${s}`),
+  '/toolkit',
 ]);
 
 for (const file of htmlFiles) {
@@ -135,6 +139,13 @@ for (const file of htmlFiles) {
   }
   if (visible.includes('연결 대기 중')) {
     errors.push(`${routeName}: placeholder text "연결 대기 중" still present`);
+  }
+
+  if (routeName === '/admin' && !html.includes('noindex')) {
+    errors.push('/admin: missing noindex meta tag');
+  }
+  if ((routeName === '/' || routeName.startsWith('/calculators/')) && !html.includes('og:image')) {
+    errors.push(`${routeName}: missing og:image meta tag`);
   }
 
   if (deepContentRoutes.has(routeName)) {

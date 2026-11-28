@@ -8,6 +8,7 @@ interface Props {
   canonicalPath?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   ogType?: 'website' | 'article';
+  noindex?: boolean;
 }
 
 const {
@@ -16,11 +17,13 @@ const {
   canonicalPath = Astro.url.pathname,
   jsonLd,
   ogType = 'website',
+  noindex = false,
 } = Astro.props;
 
 const fullTitle = title.includes(SITE.siteName) ? title : `${title} | ${SITE.siteName}`;
 const baseUrl = (Astro.site?.toString() || SITE.siteUrl).replace(/\/$/, '');
 const canonicalUrl = `${baseUrl}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
+const ogImageUrl = `${baseUrl}${SITE.ogImage}`;
 const currentPath = Astro.url.pathname;
 const ldList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 ---
@@ -31,6 +34,7 @@ const ldList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.siteName} RSS`} href="/rss.xml" />
@@ -41,10 +45,14 @@ const ldList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     {SITE.googleSiteVerification && (
       <meta name="google-site-verification" content={SITE.googleSiteVerification} />
@@ -81,13 +89,13 @@ const ldList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
             계산기
           </a>
           <a href="/guides" aria-current={currentPath.startsWith('/guides') ? 'page' : undefined}>
-            세금·연금 가이드
+            가이드
           </a>
-          <a href="/about" aria-current={currentPath === '/about' ? 'page' : undefined}>
-            소개
+          <a href="/toolkit" aria-current={currentPath === '/toolkit' ? 'page' : undefined}>
+            엑셀 툴킷
           </a>
           <a class="nav-cta" href="/checklist">
-            절세 체크리스트
+            체크리스트
           </a>
         </nav>
       </div>
@@ -106,6 +114,7 @@ const ldList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
           </div>
           <div class="footer-links">
             <a href="/about">소개</a>
+            <a href="/toolkit">엑셀 툴킷</a>
             <a href="/privacy">개인정보처리방침</a>
             <a href="/terms">이용약관</a>
             <a href="/contact">문의하기</a>
@@ -118,5 +127,19 @@ const ldList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
         </div>
       </div>
     </footer>
+
+    <script is:inline>
+      (() => {
+        try {
+          const p = window.location.pathname;
+          const host = window.location.hostname;
+          if (!p || p.startsWith('/admin') || host === 'localhost' || host === '127.0.0.1') return;
+          const payload = JSON.stringify({ eventType: 'pageview', path: p });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon('/api/event', new Blob([payload], { type: 'application/json' }));
+          }
+        } catch (_) {}
+      })();
+    </script>
   </body>
 </html>
