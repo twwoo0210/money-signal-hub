@@ -11,6 +11,17 @@ const guides = defineCollection({
     updatedAt: z.string(),
     relatedCalculator: z.string(),
     relatedCalculatorTitle: z.string(),
+    chartImage: z.string().optional(),
+    chartAlt: z.string().optional(),
+    chartCaption: z.string().optional(),
+    sources: z
+      .array(
+        z.object({
+          label: z.string(),
+          url: z.string(),
+        })
+      )
+      .optional(),
     faq: z.array(
       z.object({
         q: z.string(),

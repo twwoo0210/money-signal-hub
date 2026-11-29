@@ -40,6 +40,11 @@ const requiredFiles = [
   'ads.txt',
   'og-card.png',
   'moneysignallab2026indexnowkey01.txt',
+  'charts/yearend-card-threshold.png',
+  'charts/irp-early-penalty.png',
+  'charts/nhis-1000man-cliff.png',
+  'charts/national-pension-breakeven.png',
+  'charts/us-stock-loss-harvest.png',
 ];
 
 function resolveRouteFile(routePath) {

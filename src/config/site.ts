@@ -1,6 +1,6 @@
 export const SITE = {
   siteName: '머니시그널 랩',
-  siteTagline: '2026년 최신 법령 기반 세금·연금·건보료 계산기 & 공식 가이드',
+  siteTagline: '2026년 세법·공단 기준 세금·연금·건보료 계산기 및 실전 정리',
   siteUrl: 'https://money-signal-hub.moneysignallab.workers.dev',
   contactEmail: 'twwoo0210@yonsei.ac.kr',
   adsensePublisherId: '',
@@ -19,7 +19,7 @@ export const CALCULATORS = [
     href: '/calculators/yearend-card',
     badge: '12월 필수',
     title: '2026 연말정산 카드·맞벌이 공제 계산기',
-    shortDesc: '총급여 25% 문턱, 신용·체크(15%·30%) 비율, 자녀 수별 기본 한도(+50만~100만)와 전통시장·대중교통 추가 한도를 계산합니다.',
+    shortDesc: '총급여 25%를 넘겼는지 먼저 보고 신용(15%)·체크(30%)·전통시장(40%) 중 어디를 더 써야 환급이 빠른지 뽑아줍니다. 2026 자녀 가산 한도(+50만~100만)도 포함됩니다.',
     category: '연말정산·세금',
   },
   {
@@ -27,7 +27,7 @@ export const CALCULATORS = [
     href: '/calculators/irp-pension-isa',
     badge: '환급 최대 198만',
     title: '연금저축·IRP·ISA 900만+300만 세액공제 계산기',
-    shortDesc: '총급여 5,500만 기준 16.5%/13.2% 세액공제 환급액, ISA 만기 60일 전환 300만 추가 공제 및 중도해지 손실 함정을 확인합니다.',
+    shortDesc: '총급여 5,500만 원 기준 세액공제율(16.5%·13.2%)과 ISA 만기 60일 전환분(최대 300만)을 반영한 환급액입니다. 중도해지(16.5%) 시 원금 손실 폭도 같이 나옵니다.',
     category: '연금·절세',
   },
   {
@@ -35,7 +35,7 @@ export const CALCULATORS = [
     href: '/calculators/nhis-dependent',
     badge: '은퇴·부부 필수',
     title: '건강보험 피부양자 탈락 자가진단 계산기',
-    shortDesc: '연 합산소득 2,000만 원, 금융소득 1,000만 원 초과 전액 합산, 재산세 과세표준 5.4억·9억 기준과 부부 동반 탈락 위험을 진단합니다.',
+    shortDesc: '합산소득 2,000만 원, 금융소득 1,000만 원 초과 전액 합산, 재산세 과표 5.4억·9억 기준으로 피부양자 유지 여부와 부부 동반 탈락 위험을 짚어봅니다.',
     category: '건보료·절세',
   },
   {
@@ -43,7 +43,7 @@ export const CALCULATORS = [
     href: '/calculators/national-pension',
     badge: '2026 개정 반영',
     title: '국민연금 조기수령·연기수령 & A값 감액 계산기',
-    shortDesc: '조기(-30%) vs 연기(+36%) 월 수령액과 나이별 누적 손익분기점, 2026년 A값+200만 원(519만 원) 소득감액 면제 기준을 계산합니다.',
+    shortDesc: '조기(-30%)와 연기(+36%)의 월 수령액 차이, 나이별 누적 손익분기점, 2026년 6월 개정 A값+200만 원(519만 원 미만 감액 면제) 해당 여부를 따져봅니다.',
     category: '연금·노후',
   },
   {
@@ -51,7 +51,7 @@ export const CALCULATORS = [
     href: '/calculators/us-stock-tax',
     badge: '12월 말 마감',
     title: '해외주식 양도소득세 250만 공제·손익통산 계산기',
-    shortDesc: '기본공제 250만 원, 지방세 포함 22% 세율, 연말 손실 종목 매도를 통한 손익통산 절세 효과를 미리 시뮬레이션합니다.',
+    shortDesc: '연 250만 원 기본공제와 22% 세율을 기준으로, 연말 T+1 결제일 전 손실 종목 매도 시 줄어드는 실제 세금을 계산해 볼 수 있습니다.',
     category: '투자·세금',
   },
   {
@@ -59,7 +59,7 @@ export const CALCULATORS = [
     href: '/calculators/retirement-tax',
     badge: 'IRP 30~40% 감면',
     title: '퇴직소득세 & IRP 연금수령 절세 계산기',
-    shortDesc: '2026년 국세청 근속연수공제·환산급여공제를 반영해 일시금 퇴직소득세와 IRP 연금수령 시 30~40% 감면 세액을 비교합니다.',
+    shortDesc: '2026년 근속연수공제·환산급여공제 산식을 그대로 넣어 일시금 퇴직소득세와 IRP 연금수령(1~10년차 30%, 11년차+ 40% 감면) 차이를 보여줍니다.',
     category: '연금·노후',
   },
   {
@@ -67,7 +67,7 @@ export const CALCULATORS = [
     href: '/calculators/mortgage-ltv',
     badge: '서울 5,500만 반영',
     title: '생애최초 주담대 LTV & 소액임차보증금 방공제 계산기',
-    shortDesc: '수도권(LTV 70%)·비수도권(80%), 6억 한도, 서울 5,500만·과밀 4,800만 방공제 차감액 및 MCI·MCG 보증 차이를 계산합니다.',
+    shortDesc: '수도권 70%·비수도권 80% 한도(최대 6억)에서 서울 5,500만·과밀억제권 4,800만 원 방공제가 실제로 대출금에서 얼마나 빠지는지 확인용입니다.',
     category: '부동산·건보료',
   },
 ];

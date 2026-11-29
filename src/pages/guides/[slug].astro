@@ -9,12 +9,55 @@ export async function getStaticPaths() {
   const guides = await getCollection('guides');
   return guides.map((guide) => ({
     params: { slug: guide.id },
-    props: { guide },
+    props: { guide, allGuides: guides },
   }));
 }
 
-const { guide } = Astro.props;
+const { guide, allGuides } = Astro.props;
 const { Content } = await render(guide);
+
+const CATEGORY_SOURCES: Record<string, Array<{ label: string; url: string }>> = {
+  '연말정산·세금': [
+    { label: '국세청 홈택스 (연말정산·세법 안내)', url: 'https://www.hometax.go.kr' },
+    { label: '국가법령정보센터 (소득세법·조세특례제한법)', url: 'https://www.law.go.kr' },
+  ],
+  '투자·세금': [
+    { label: '국세청 홈택스 (양도소득세·배당소득 기준)', url: 'https://www.hometax.go.kr' },
+    { label: '국가법령정보센터 (소득세법)', url: 'https://www.law.go.kr' },
+  ],
+  '연금·절세': [
+    { label: '국세청 홈택스 (연금계좌 세액공제)', url: 'https://www.hometax.go.kr' },
+    { label: '금융감독원 통합연금포털', url: 'https://100lifeplan.fss.or.kr' },
+  ],
+  '연금·노후': [
+    { label: '국민연금공단 (노령연금·조기·연기 및 A값 기준)', url: 'https://www.nps.or.kr' },
+    { label: '국가법령정보센터 (국민연금법·소득세법)', url: 'https://www.law.go.kr' },
+  ],
+  '건보료·절세': [
+    { label: '국민건강보험공단 (피부양자·임의계속가입 안내)', url: 'https://www.nhis.or.kr' },
+    { label: '국가법령정보센터 (국민건강보험법 시행규칙)', url: 'https://www.law.go.kr' },
+  ],
+  '부동산·건보료': [
+    { label: '국토교통부·기획재정부·금융위원회 공개 기준', url: 'https://www.fsc.go.kr' },
+    { label: '국민건강보험공단·국세청 홈택스', url: 'https://www.hometax.go.kr' },
+  ],
+};
+
+const primarySources =
+  guide.data.sources && guide.data.sources.length > 0
+    ? guide.data.sources
+    : CATEGORY_SOURCES[guide.data.category] || [
+        { label: '국세청 홈택스', url: 'https://www.hometax.go.kr' },
+        { label: '국가법령정보센터', url: 'https://www.law.go.kr' },
+      ];
+
+const sameCategory = allGuides.filter(
+  (g) => g.id !== guide.id && g.data.category === guide.data.category
+);
+const otherGuides = allGuides.filter(
+  (g) => g.id !== guide.id && g.data.category !== guide.data.category
+);
+const relatedGuides = [...sameCategory, ...otherGuides].slice(0, 3);
 
 const jsonLd = [
   {
@@ -55,14 +98,25 @@ const jsonLd = [
       <p>{guide.data.description}</p>
     </section>
 
-    <div class="callout is-emerald" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px;">
+    <div class="calc-bar">
       <div>
-        <strong>내 숫자로 바로 확인해 보세요:</strong> {guide.data.relatedCalculatorTitle}
+        <strong>내 숫자로 바로 계산해 보기:</strong> {guide.data.relatedCalculatorTitle}
       </div>
-      <a class="btn btn-primary" href={guide.data.relatedCalculator}>계산기 바로 열기</a>
+      <a class="btn btn-primary" href={guide.data.relatedCalculator}>계산기 열기</a>
     </div>
 
     <article class="article-box">
+      {guide.data.chartImage && (
+        <figure class="editorial-chart">
+          <img
+            src={guide.data.chartImage}
+            alt={guide.data.chartAlt || guide.data.title}
+            loading="lazy"
+          />
+          {guide.data.chartCaption && <figcaption>{guide.data.chartCaption}</figcaption>}
+        </figure>
+      )}
+
       <Content />
 
       <h2>자주 묻는 질문 (FAQ)</h2>
@@ -74,7 +128,33 @@ const jsonLd = [
           </div>
         ))}
       </div>
+
+      <aside class="source-box" aria-label="1차 참고 출처">
+        <h3>확인 기준 및 1차 출처</h3>
+        <ul>
+          {primarySources.map((src) => (
+            <li>
+              <a href={src.url} target="_blank" rel="noopener noreferrer">{src.label}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
     </article>
+
+    {relatedGuides.length > 0 && (
+      <section class="related-guides" aria-label="함께 읽으면 좋은 정리 노트">
+        <h2>이어서 확인하면 좋은 관련 글</h2>
+        <div class="related-grid">
+          {relatedGuides.map((rel) => (
+            <a class="related-card" href={`/guides/${rel.id}`}>
+              <span class="badge">{rel.data.category}</span>
+              <strong>{rel.data.title}</strong>
+              <span class="related-more">내용 보기 →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
     <AdSlot />
     <NewsletterCard />
