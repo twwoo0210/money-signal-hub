@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="ko"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>운영자 대시보드 — 머니시그널 랩</title><meta name="description" content="머니시그널 랩 실시간 트래픽·구독자·구매대기 리드 현황 관리 콘솔입니다."><meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://money-signal-hub.moneysignallab.workers.dev/admin/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="머니시그널 랩 RSS" href="/rss.xml"><meta property="og:type" content="website"><meta property="og:site_name" content="머니시그널 랩"><meta property="og:title" content="운영자 대시보드 — 머니시그널 랩"><meta property="og:description" content="머니시그널 랩 실시간 트래픽·구독자·구매대기 리드 현황 관리 콘솔입니다."><meta property="og:url" content="https://money-signal-hub.moneysignallab.workers.dev/admin/"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://money-signal-hub.moneysignallab.workers.dev/og-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="운영자 대시보드 — 머니시그널 랩"><meta name="twitter:description" content="머니시그널 랩 실시간 트래픽·구독자·구매대기 리드 현황 관리 콘솔입니다."><meta name="twitter:image" content="https://money-signal-hub.moneysignallab.workers.dev/og-card.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="/_astro/about.Dp-P9pNq.css"></head> <body> <header class="site-header"> <div class="container header-inner"> <a class="brand" href="/"> <span class="brand-mark">M</span> <span>머니시그널 랩</span> </a> <nav class="nav-links" aria-label="주 메뉴"> <a href="/calculators/yearend-card">
+계산기
+</a> <a href="/guides">
+가이드
+</a> <a href="/toolkit">
+엑셀 툴킷
+</a> <a class="nav-cta" href="/checklist">
+체크리스트
+</a> </nav> </div> </header> <main>  <div class="container" style="padding-top:28px;padding-bottom:40px;"> <h1 style="margin:0 0 8px;">운영자 수익화 & 트래픽 대시보드</h1> <p style="margin:0 0 22px;color:#475569;">
+Cloudflare D1에 실시간 기록된 페이지뷰, 공유 클릭, 무료 구독자, 엑셀 툴킷 구매대기 리드를 조회하고 CSV로 내보냅니다.
+</p> <div id="authCard" class="card" style="max-width:480px;margin-bottom:24px;"> <form id="adminAuthForm"> <label for="adminTokenInput" style="display:block;font-weight:700;margin-bottom:8px;">관리자 토큰 입력 (ADMIN_TOKEN)</label> <div class="subscribe-row"> <input id="adminTokenInput" type="password" required placeholder="00_PRIVATE_ADMIN_ACCESS.md의 토큰 입력" style="flex:1;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.95rem;"> <button type="submit" class="btn btn-primary">로그인</button> </div> <p id="authErr" class="subscribe-msg is-error" style="margin-top:8px;"></p> </form> </div> <div id="dashRoot" style="display:none;"> <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;"> <div style="display:flex;gap:10px;flex-wrap:wrap;"> <button type="button" id="refreshBtn" class="btn btn-outline">새로고침</button> <button type="button" id="dlSubCsvBtn" class="btn btn-primary">구독자 CSV 다운로드</button> <button type="button" id="dlWaitCsvBtn" class="btn btn-primary">구매대기 CSV 다운로드</button> </div> <button type="button" id="logoutBtn" class="btn btn-outline">로그아웃</button> </div> <div class="grid-cards" style="margin-bottom:24px;"> <div class="card"> <span class="badge">누적 트래픽</span> <div id="kpiPv" style="font-size:2rem;font-weight:800;">0</div> <p>총 페이지뷰 (D1 집계)</p> </div> <div class="card"> <span class="badge badge-emerald">바이럴 공유</span> <div id="kpiShare" style="font-size:2rem;font-weight:800;">0</div> <p>카톡·결과 요약 복사 횟수</p> </div> <div class="card"> <span class="badge">리드 확보</span> <div id="kpiSub" style="font-size:2rem;font-weight:800;">0</div> <p>무료 이메일 구독자 수</p> </div> <div class="card"> <span class="badge badge-amber">유료 상품 리드</span> <div id="kpiWait" style="font-size:2rem;font-weight:800;">0</div> <p>엑셀 툴킷 얼리버드 대기</p> </div> </div> <div class="card" style="margin-bottom:22px;"> <h2 style="margin:0 0 10px;font-size:1.2rem;">전환 퍼널 요약 (Cloudflare D1 `growth_events`)</h2> <div class="grid-cards" style="margin-bottom:14px;"> <div class="card"><span class="badge">첫 방문</span><div id="fLanding" style="font-size:1.6rem;font-weight:800;">0</div><p>landing_view</p></div> <div class="card"><span class="badge">계산 완료</span><div id="fComplete" style="font-size:1.6rem;font-weight:800;">0</div><p>calculator_complete</p></div> <div class="card"><span class="badge">카드 PNG 저장</span><div id="fImg" style="font-size:1.6rem;font-weight:800;">0</div><p>image_download</p></div> <div class="card"><span class="badge">툴킷 방문</span><div id="fToolkit" style="font-size:1.6rem;font-weight:800;">0</div><p>toolkit_view</p></div> <div class="card"><span class="badge">무료 샘플 다운</span><div id="fSample" style="font-size:1.6rem;font-weight:800;">0</div><p>sample_download</p></div> <div class="card"><span class="badge badge-amber">결제 버튼 클릭</span><div id="fCheckout" style="font-size:1.6rem;font-weight:800;">0</div><p>checkout_click (확정 매출 아님)</p></div> </div> <h3 style="margin:8px 0;font-size:1rem;">UTM 유입 소스별 성과</h3> <div class="table-wrap" style="margin:0;"> <table> <thead> <tr><th>utm_source</th><th>이벤트 수</th><th>결제 클릭</th></tr> </thead> <tbody id="utmBody"></tbody> </table> </div> </div> <div class="card" style="margin-bottom:22px;"> <h2 style="margin:0 0 10px;font-size:1.2rem;">확정 실매출 수동 기록 (크몽 · 스마트스토어 · 네프콘)</h2> <p style="margin:0 0 12px;font-size:0.9rem;color:#475569;">결제 클릭 추정치와 분리해 실제 정산·주문 건수만 기록합니다. 누적 확인 순매출: <strong id="confirmedRevTotal">0원</strong></p> <form id="manualOrderForm" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"> <input id="moDay" type="date" required style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"> <select id="moChannel" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"> <option value="smartstore">스마트스토어</option> <option value="kmong">크몽</option> <option value="nepcon">네프콘</option> <option value="maily">메일리/기타</option> </select> <input id="moOrders" type="number" min="0" value="1" required placeholder="주문수" style="width:90px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"> <input id="moGross" type="number" min="0" value="9900" required placeholder="총매출(원)" style="width:130px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"> <input id="moRefunds" type="number" min="0" value="0" placeholder="환불건수" style="width:90px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"> <input id="moNote" type="text" placeholder="메모 (예: 12월 첫 주문)" style="flex:1;min-width:140px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"> <button type="submit" class="btn btn-primary">실매출 기록</button> </form> <div class="table-wrap" style="margin:0;"> <table> <thead> <tr><th>날짜</th><th>채널</th><th>주문</th><th>환불</th><th>총액(원)</th><th>메모</th></tr> </thead> <tbody id="ordersBody"></tbody> </table> </div> </div> <div class="card" style="margin-bottom:22px;"> <h2 style="margin:0 0 10px;font-size:1.2rem;">인기 페이지 TOP 15 (페이지뷰 · 공유)</h2> <div class="table-wrap" style="margin:0;"> <table> <thead> <tr> <th>경로</th> <th>페이지뷰</th> <th>공유 복사</th> </tr> </thead> <tbody id="topPagesBody"></tbody> </table> </div> </div> <div class="card" style="margin-bottom:22px;"> <h2 style="margin:0 0 10px;font-size:1.2rem;">최근 14일 일별 추이 (KST)</h2> <div class="table-wrap" style="margin:0;"> <table> <thead> <tr> <th>날짜</th> <th>페이지뷰</th> <th>공유</th> <th>구독</th> <th>구매대기</th> </tr> </thead> <tbody id="dailyBody"></tbody> </table> </div> </div> <div class="grid-cards"> <div class="card"> <h2 style="margin:0 0 10px;font-size:1.15rem;">최근 무료 구독자</h2> <div class="table-wrap" style="margin:0;"> <table> <thead> <tr><th>이메일</th><th>유입 경로</th><th>일시</th></tr> </thead> <tbody id="subBody"></tbody> </table> </div> </div> <div class="card"> <h2 style="margin:0 0 10px;font-size:1.15rem;">최근 엑셀 툴킷 구매대기</h2> <div class="table-wrap" style="margin:0;"> <table> <thead> <tr><th>이메일</th><th>상품</th><th>일시</th></tr> </thead> <tbody id="waitBody"></tbody> </table> </div> </div> </div> </div> </div> <script type="module" src="/_astro/admin.astro_astro_type_script_index_0_lang.D-UjBw0K.js"></script>  </main> <footer class="site-footer"> <div class="container"> <div class="footer-grid"> <div> <strong style="color:#fff;font-size:1.05rem;">머니시그널 랩</strong> <div style="margin-top:6px;color:#94a3b8;">2026년 세법·공단 기준 세금·연금·건보료 계산기 및 실전 정리</div> </div> <div class="footer-links"> <a href="/about">소개</a> <a href="/toolkit">엑셀 툴킷</a> <a href="/privacy">개인정보처리방침</a> <a href="/terms">이용약관</a> <a href="/contact">문의하기</a> <a href="/rss.xml">RSS</a> <a href="/sitemap-index.xml">Sitemap</a> </div> </div> <div class="footer-disclaimer">
+본 사이트의 계산기 결과와 해설 문서는 국세청·국민건강보험공단·국민연금공단의 공개 법령 및 안내 기준(2026년 기준)을 바탕으로 제작된 참고용 시뮬레이션입니다. 개별 세액·보험료 확정 및 신고 전에는 홈택스(hometax.go.kr), 국민건강보험공단(1577-1000), 국민연금공단(1355) 또는 세무 전문가의 최종 확인을 거치시기 바랍니다.
+</div> </div> </footer> <script>
+      (() => {
+        const host = window.location.hostname;
+        const isLocal = host === 'localhost' || host === '127.0.0.1';
+        const UTM_KEY = 'msl_utm_v1';
+
+        function getUtm() {
+          try {
+            const qs = new URLSearchParams(window.location.search);
+            const cur = {
+              utm_source: qs.get('utm_source') || '',
+              utm_medium: qs.get('utm_medium') || '',
+              utm_campaign: qs.get('utm_campaign') || '',
+              utm_content: qs.get('utm_content') || '',
+            };
+            if (cur.utm_source || cur.utm_campaign) {
+              sessionStorage.setItem(UTM_KEY, JSON.stringify(cur));
+              return cur;
+            }
+            return JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}');
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function track(eventType, extra) {
+          try {
+            const p = window.location.pathname || '/';
+            if (isLocal || p.startsWith('/admin') || !navigator.sendBeacon) return;
+            const utm = getUtm();
+            const payload = JSON.stringify({
+              eventType,
+              path: p,
+              toolId: extra?.toolId || '',
+              utmSource: utm.utm_source || '',
+              utmMedium: utm.utm_medium || '',
+              utmCampaign: utm.utm_campaign || '',
+              utmContent: utm.utm_content || '',
+            });
+            navigator.sendBeacon('/api/event', new Blob([payload], { type: 'application/json' }));
+          } catch (_) {}
+        }
+
+        window.__mslTrack = track;
+
+        try {
+          const p = window.location.pathname || '/';
+          if (!p || p.startsWith('/admin') || isLocal) return;
+          track('pageview');
+          if (!sessionStorage.getItem('msl_landed_v1')) {
+            sessionStorage.setItem('msl_landed_v1', '1');
+            track('landing_view');
+          }
+          if (p === '/toolkit') {
+            track('toolkit_view', { toolId: 'toolkit' });
+          }
+        } catch (_) {}
+      })();
+    </script> </body> </html>
