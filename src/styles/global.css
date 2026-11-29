@@ -30,10 +30,14 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -41,6 +45,11 @@ body {
   word-break: keep-all;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 a {
@@ -163,6 +172,24 @@ img {
 
   .nav-links a {
     font-size: 0.88rem;
+  }
+
+  .narrow-container,
+  .container,
+  .article-box,
+  .card {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  table {
+    min-width: 0;
+    font-size: 0.84rem;
+  }
+
+  th,
+  td {
+    padding: 8px 9px;
   }
 }
 
