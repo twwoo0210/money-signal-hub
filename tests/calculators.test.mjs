@@ -8,6 +8,10 @@ import {
   calcUsStockTax,
   calcRetirementTax,
   calcMortgageLtv,
+  calcDualIncomeAllocation,
+  calcSalaryCompare,
+  SALARY_RATES_2026,
+  SALARY_RATES_2027,
   A_VALUE_2026,
   NPS_NO_REDUCTION_LIMIT_2026,
 } from '../src/lib/calculators.mjs';
@@ -197,4 +201,64 @@ test('7. calcMortgageLtv: Seoul 70% - 55M banggongje, MCI/MCG bypass, 600M cap, 
   const nonMetro = calcMortgageLtv({ housePrice: 400_000_000, region: 'other', isFirstHome: true, useMciMcg: false });
   assert.equal(nonMetro.ltvRate, 0.80);
   assert.equal(nonMetro.finalLoanLimit, 295_000_000); // 320M - 25M
+});
+
+test('1d. calcYearendCard P0 statutory check: >70M including >120M gets 2.5M base + child bonus', () => {
+  const res150 = calcYearendCard({
+    annualSalary: 150_000_000,
+    childrenCount: 2,
+    creditCard: 40_000_000,
+    debitAndCash: 20_000_000,
+  });
+  assert.equal(res150.baseLimit, 2_500_000);
+  assert.equal(res150.childBonus, 500_000);
+  assert.equal(res150.basicCap, 3_000_000);
+});
+
+test('8. calcDualIncomeAllocation: switches December spend & medical threshold accurately', () => {
+  // B already hit 3M basicCap (48M threshold=12M; 12M credit + 10M debit = 3M ded); A has 2.5M gap left to 25% threshold -> A needs spend! Wait: A has 80M (20M thresh), already 24M spend -> extra debit goes straight to 26.4% tax rate!
+  const res = calcDualIncomeAllocation({
+    salaryA: 80_000_000,
+    creditA: 18_000_000,
+    debitA: 6_000_000,
+    salaryB: 48_000_000,
+    creditB: 12_000_000,
+    debitB: 10_000_000,
+    childrenCount: 1,
+    plannedDecSpend: 2_000_000,
+    plannedDecMethod: 'debit',
+    medicalSpend: 3_000_000,
+  });
+  assert.equal(res.optimal.shareAPct, 100);
+  assert.ok(res.allToA.totalTaxSavings > res.allToB.totalTaxSavings);
+  assert.ok(res.advantageDelta > 0);
+  // Medical 3% threshold: A=2.4M, B=1.44M -> B gets higher medical credit
+  assert.equal(res.medical.threshA, 2_400_000);
+  assert.equal(res.medical.threshB, 1_440_000);
+  assert.equal(res.medical.betterSpouse, 'B');
+});
+
+test('9. calcSalaryCompare: 2026 vs 2027 NPS rate hike & 659만 monthly cap check', () => {
+  const cmp = calcSalaryCompare({
+    currentSalary: 50_000_000,
+    proposedSalary: 55_000_000,
+    nonTaxableMonthly: 200_000,
+    dependents: 1,
+    childrenUnder20: 0,
+  });
+  assert.equal(SALARY_RATES_2026.npsEmployee, 0.0475);
+  assert.equal(SALARY_RATES_2027.npsEmployee, 0.05);
+  assert.ok(cmp.monthlyGrossDiff > 400_000);
+  assert.ok(cmp.monthlyNetDiff > 250_000 && cmp.monthlyNetDiff < cmp.monthlyGrossDiff);
+  assert.ok(cmp.nps2027MonthlyDiff < 0);
+  assert.ok(cmp.breakevenRaisePct2027 > 0 && cmp.breakevenRaisePct2027 < 2.0);
+
+  // High earner above 6.59M/mo NPS cap
+  const high = calcSalaryCompare({
+    currentSalary: 120_000_000,
+    proposedSalary: 120_000_000,
+    nonTaxableMonthly: 200_000,
+  });
+  assert.equal(high.current2026.monthlyNps, Math.floor((6_590_000 * 0.0475) / 10) * 10);
+  assert.equal(high.current2027.monthlyNps, Math.floor((6_590_000 * 0.05) / 10) * 10);
 });

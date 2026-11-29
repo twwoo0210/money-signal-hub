@@ -51,7 +51,7 @@ const jsonLd = [
       <div class="breadcrumb">
         <a href="/">홈</a> <span>/</span> <span>계산기</span> <span>/</span> <span>연금저축·IRP·ISA</span>
       </div>
-      <span class="badge" style="margin-bottom:8px;">최대 1,200만 원 공제 · 198만 원 환급</span>
+      <span class="badge" style="margin-bottom:8px;">일반 900만 + ISA 만기전환 300만 · 세액공제 계산</span>
       <h1>{title}</h1>
       <p>
         소득 구간별 세액공제율(16.5% vs 13.2%)과 ISA 만기 60일 전환 추가 한도(300만 원), 중도해지 시 기타소득세(16.5%) 역전 손실까지 한 번에 확인하세요.
@@ -116,7 +116,7 @@ const jsonLd = [
 
       <div class="result-panel" aria-live="polite">
         <div class="result-kpi is-positive">
-          <div class="result-kpi-label">연말정산 예상 세액공제 환급액</div>
+          <div class="result-kpi-label">예상 세액공제 효과 (결정세액 한도 내)</div>
           <div id="resRefund" class="result-kpi-value">0원</div>
           <div id="resRateLabel" style="font-size:0.9rem;color:#065f46;font-weight:700;margin-top:4px;">
             적용 공제율: 16.5%
@@ -131,7 +131,7 @@ const jsonLd = [
         </ul>
 
         <div id="earlyBox" class="callout is-amber"></div>
-        <ShareResultButton calcTitle={title} />
+        <ShareResultButton calcSlug="irp-pension-isa" calcTitle={title} />
       </div>
     </section>
 
@@ -158,8 +158,8 @@ const jsonLd = [
             <tr>
               <th>소득 구간 (지방소득세 포함)</th>
               <th>공제율</th>
-              <th>900만 원 환급액</th>
-              <th>1,200만 원(ISA 포함)</th>
+              <th>900만 납입 공제액</th>
+              <th>ISA 전환 +300만 합산</th>
               <th>중도해지 시 기타소득세</th>
             </tr>
           </thead>

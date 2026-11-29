@@ -12,6 +12,8 @@ Options:
   --naver-verify <token>  Naver Search Advisor HTML verification code
   --newsletter-url <url>  External newsletter subscription URL (e.g. Maily/Stibee)
   --nepcon-url <url>      Naver Premium Contents channel URL
+  --smartstore-url <url>  Naver SmartStore checkout URL
+  --kmong-url <url>       Kmong listing checkout URL
   --dry-run               Print planned changes without writing files
 `;
 
@@ -25,6 +27,8 @@ function parseArgs(argv) {
     '--naver-verify': 'naverVerify',
     '--newsletter-url': 'newsletterUrl',
     '--nepcon-url': 'nepconUrl',
+    '--smartstore-url': 'smartstoreUrl',
+    '--kmong-url': 'kmongUrl',
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -102,7 +106,9 @@ function main() {
       opts.googleVerify ||
       opts.naverVerify ||
       opts.newsletterUrl ||
-      opts.nepconUrl
+      opts.nepconUrl ||
+      opts.smartstoreUrl ||
+      opts.kmongUrl
   );
 
   if (!hasAction) {
@@ -140,6 +146,12 @@ function main() {
   }
   if (opts.nepconUrl !== undefined) {
     siteContent = replaceSiteKey(siteContent, 'nepconUrl', opts.nepconUrl);
+  }
+  if (opts.smartstoreUrl !== undefined) {
+    siteContent = replaceSiteKey(siteContent, 'smartstoreUrl', opts.smartstoreUrl);
+  }
+  if (opts.kmongUrl !== undefined) {
+    siteContent = replaceSiteKey(siteContent, 'kmongUrl', opts.kmongUrl);
   }
 
   let adsInfo = null;

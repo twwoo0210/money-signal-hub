@@ -4,6 +4,8 @@ import path from 'node:path';
 const distDir = path.resolve(process.cwd(), 'dist');
 
 const calcSlugs = [
+  'dual-income',
+  'salary-compare',
   'yearend-card',
   'irp-pension-isa',
   'nhis-dependent',
@@ -45,6 +47,12 @@ const requiredFiles = [
   'charts/nhis-1000man-cliff.png',
   'charts/national-pension-breakeven.png',
   'charts/us-stock-loss-harvest.png',
+  'toolkit-preview/sheet_00_dashboard.png',
+  'toolkit-preview/sheet_01_dual_card.png',
+  'toolkit-preview/sheet_02_irp_isa.png',
+  'toolkit-preview/sheet_03_nhis_pension.png',
+  'toolkit-preview/sheet_04_us_stock.png',
+  'samples/2026_머니시그널랩_맞벌이카드_무료샘플.xlsx',
 ];
 
 function resolveRouteFile(routePath) {
@@ -92,6 +100,7 @@ const staticRoutes = [
   '/guides',
   '/checklist',
   '/toolkit',
+  '/december',
   '/admin',
   '/about',
   '/privacy',

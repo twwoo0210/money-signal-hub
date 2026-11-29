@@ -1,73 +1,431 @@
 ---
 interface Props {
   calcTitle: string;
+  calcSlug?: string;
+  enableHashShare?: boolean;
 }
 
-const { calcTitle } = Astro.props;
+const { calcTitle, calcSlug = '', enableHashShare = false } = Astro.props;
+
+const bridgeMap: Record<string, { headline: string; desc: string }> = {
+  'dual-income': {
+    headline: '부부의 절세 계획을 엑셀에 저장해 두고 계속 비교하세요',
+    desc: '카드 배분·자녀 공제·연금·건보 피부양자까지 한 파일로 연결됩니다 (무료 1시트 샘플 제공).',
+  },
+  'yearend-card': {
+    headline: '우리 부부의 남은 지출을 한 파일에서 나란히 비교하기',
+    desc: '웹 계산기는 새로고침하면 지워집니다. 맞벌이·연금·해외주식 통합 엑셀을 바로 확인해 보세요.',
+  },
+  'salary-compare': {
+    headline: '4대보험 인상으로 줄어든 실수령액, 카드·연금 절세로 메우기',
+    desc: '2026 귀속 연말정산 카드·IRP·해외주식 절세액을 한 파일에서 계산해 둡니다.',
+  },
+  'irp-pension-isa': {
+    headline: '남은 연금 납입 계획과 카드 절세 합계를 엑셀로 관리하기',
+    desc: '맞벌이 카드·연금 900만+ISA 300만·중도해지 경고를 한 대시보드에 모았습니다.',
+  },
+  'nhis-dependent': {
+    headline: '가족의 소득·재산 기준과 연금 수령 시기를 한 파일에서 점검하기',
+    desc: '부모님·부부 피부양자 경계와 519만 원 감액 기준을 매년 저장해 관리하세요.',
+  },
+  'national-pension': {
+    headline: '국민연금 조기·연기 수령과 건보 피부양자 자격을 함께 점검하기',
+    desc: '피부양자 탈락 위험까지 묶어 점검할 수 있는 통합 엑셀 시트를 확인해 보세요.',
+  },
+  'us-stock-tax': {
+    headline: '종목별 실현 손익 10개를 한 번에 적어 넣고 250만 공제 관리하기',
+    desc: '연말 매도 계획과 다른 세목 절세액을 한 파일에서 함께 관리할 수 있습니다.',
+  },
+  'retirement-tax': {
+    headline: 'IRP 수령 계획과 은퇴 후 건보 피부양자 기준을 한 파일로 관리하기',
+    desc: '퇴직 이후 연금·금융소득·건보료 변화를 통합 엑셀에서 미리 확인해 보세요.',
+  },
+  'mortgage-ltv': {
+    headline: '주담대 점검 후 올해 연말정산·연금 절세 한도까지 한 번에 챙기기',
+    desc: '신규 주택 취득 해의 가구 카드·연금 세액공제 시뮬레이터를 확인해 보세요.',
+  },
+};
+
+const bridge = bridgeMap[calcSlug] || {
+  headline: '부부 합산·전체 항목을 한 파일에서 저장해 관리하기',
+  desc: 'Excel·Google Sheets 호환 5개 시트 + 3분 PDF 설명서 (무료 1시트 샘플 제공)',
+};
 ---
-<div class="share-wrap">
-  <button type="button" class="btn btn-outline share-btn" data-share-calc={calcTitle}>
-    결과 요약 복사 (카톡·단톡방 공유)
-  </button>
+<div class="share-wrap" data-share-root data-calc-slug={calcSlug}>
+  <div class="share-privacy-row">
+    <label class="checkbox-row" style="margin:0;font-size:0.86rem;font-weight:700;color:#1e293b;">
+      <input type="checkbox" data-privacy-toggle checked />
+      <span>내 연봉·자산 금액 숨기기 (절세 결과만 카드로 저장)</span>
+    </label>
+  </div>
+
+  <div class="share-btn-grid">
+    <button type="button" class="btn btn-primary share-btn" data-share-png={calcTitle}>
+      결과 카드 PNG 저장·공유
+    </button>
+    <button type="button" class="btn btn-outline share-btn" data-share-calc={calcTitle}>
+      텍스트 요약 복사
+    </button>
+  </div>
+
+  {enableHashShare && (
+    <button type="button" class="btn btn-outline share-btn" data-share-hash style="width:100%;font-size:0.86rem;">
+      배우자용 입력값 링크 복사 (#링크 · 서버 전송 없음)
+    </button>
+  )}
+
   <span class="share-feedback" data-share-feedback aria-live="polite"></span>
-  <a
-    href="/toolkit"
-    style="font-size:0.84rem;font-weight:700;color:#1e3a8a;text-align:center;display:block;margin-top:2px;"
-  >
-    부부 합산·전체 항목을 한 파일로? 2026 통합 절세 엑셀 시뮬레이터 보기 →
-  </a>
+
+  <div class="bridge-box">
+    <div style="font-size:0.88rem;font-weight:800;color:#0f172a;line-height:1.4;">{bridge.headline}</div>
+    <div style="font-size:0.81rem;color:#475569;margin:4px 0 8px;line-height:1.45;">{bridge.desc}</div>
+    <a
+      href={calcSlug ? `/toolkit?from=${calcSlug}` : '/toolkit'}
+      data-bridge-link
+      data-base-slug={calcSlug}
+      style="font-size:0.85rem;font-weight:800;color:#0f4c81;display:inline-block;"
+    >
+      2026 통합 절세 엑셀 미리보기 &amp; 무료 1시트 샘플 →
+    </a>
+  </div>
 </div>
 
 <script>
-  document.querySelectorAll('[data-share-calc]').forEach((btn) => {
-    if ((btn as HTMLElement).dataset.bound === '1') return;
-    (btn as HTMLElement).dataset.bound = '1';
+  const SENSITIVE_RE = /(현재 연봉|제안 연봉|총급여|총 지출|합산소득|월 실수령액|일시금)/;
 
-    btn.addEventListener('click', async () => {
-      const panel = btn.closest('.result-panel');
-      const feedback = panel?.querySelector('[data-share-feedback]') as HTMLElement | null;
-      const calcTitle = (btn as HTMLElement).dataset.shareCalc || document.title;
-      const kpiLabel = panel?.querySelector('.result-kpi-label')?.textContent?.trim() || '계산 결과';
-      const kpiVal = panel?.querySelector('.result-kpi-value')?.textContent?.trim() || '';
-      const lines = Array.from(panel?.querySelectorAll('.result-list li') || []).map((li) => {
-        const spans = li.querySelectorAll('span, strong');
-        if (spans.length >= 2) {
-          return `- ${spans[0].textContent?.trim()}: ${spans[spans.length - 1].textContent?.trim()}`;
+  function maskValueIfNeeded(label: string, val: string, maskOn: boolean): string {
+    if (!maskOn) return val;
+    if (SENSITIVE_RE.test(label)) return '비공개 (금액 숨김)';
+    return val;
+  }
+
+  function encodeHashState(obj: unknown): string {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+    const words = text.split(' ');
+    const lines: string[] = [];
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width <= maxW) {
+        cur = test;
+      } else {
+        if (cur) lines.push(cur);
+        cur = w;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.slice(0, 3);
+  }
+
+  async function renderResultPngBlob(opts: {
+    title: string;
+    kpiLabel: string;
+    kpiVal: string;
+    rows: Array<{ label: string; value: string }>;
+    maskOn: boolean;
+  }): Promise<Blob> {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    const W = 1080;
+    const H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+
+    const fontFam = "'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+
+    // Outer light editorial background
+    ctx.fillStyle = '#F6F8FB';
+    ctx.fillRect(0, 0, W, H);
+
+    // Main card sheet
+    const pad = 54;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, 22);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top navy accent stripe
+    ctx.fillStyle = '#0F4C81';
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, 16, [22, 22, 0, 0]);
+    ctx.fill();
+
+    // Header brand + tag
+    ctx.fillStyle = '#0F4C81';
+    ctx.font = `800 24px ${fontFam}`;
+    ctx.fillText('머니시그널 랩  ·  2026 세법·공단 기준', pad + 44, pad + 72);
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = `700 22px ${fontFam}`;
+    const privacyText = opts.maskOn ? '개인 금액 비공개 모드' : '시뮬레이션 결과 요약';
+    ctx.fillText(privacyText, W - pad - 44 - ctx.measureText(privacyText).width, pad + 72);
+
+    // Title
+    ctx.fillStyle = '#0F172A';
+    ctx.font = `800 40px ${fontFam}`;
+    const titleLines = wrapLines(ctx, opts.title, W - pad * 2 - 88);
+    let y = pad + 144;
+    for (const line of titleLines) {
+      ctx.fillText(line, pad + 44, y);
+      y += 52;
+    }
+
+    // Rule
+    y += 10;
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad + 44, y);
+    ctx.lineTo(W - pad - 44, y);
+    ctx.stroke();
+
+    // KPI Box
+    y += 32;
+    const kpiH = 220;
+    ctx.fillStyle = '#F0F6FF';
+    ctx.strokeStyle = '#BFDBFE';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(pad + 44, y, W - pad * 2 - 88, kpiH, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0F4C81';
+    ctx.font = `700 25px ${fontFam}`;
+    ctx.fillText(opts.kpiLabel, pad + 76, y + 58);
+
+    ctx.fillStyle = '#0F172A';
+    ctx.font = `800 62px ${fontFam}`;
+    const kpiFit = opts.kpiVal.length > 16 ? 48 : 62;
+    ctx.font = `800 ${kpiFit}px ${fontFam}`;
+    ctx.fillText(opts.kpiVal, pad + 76, y + 146);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = `600 21px ${fontFam}`;
+    ctx.fillText('2026 귀속 예상 시뮬레이션 · 결정세액 한도 및 공단 확정 시 변동', pad + 76, y + 194);
+
+    // Breakdown rows
+    y += kpiH + 42;
+    const showRows = opts.rows.slice(0, 5);
+    const rowH = 92;
+    for (let i = 0; i < showRows.length; i++) {
+      const r = showRows[i];
+      ctx.fillStyle = i % 2 === 0 ? '#F8FAFC' : '#FFFFFF';
+      ctx.fillRect(pad + 44, y, W - pad * 2 - 88, rowH);
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad + 44, y + rowH);
+      ctx.lineTo(W - pad - 44, y + rowH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = `700 25px ${fontFam}`;
+      ctx.fillText(r.label.slice(0, 26), pad + 64, y + 56);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = `800 26px ${fontFam}`;
+      const valTxt = r.value.slice(0, 26);
+      const vw = ctx.measureText(valTxt).width;
+      ctx.fillText(valTxt, W - pad - 64 - vw, y + 56);
+      y += rowH;
+    }
+
+    // Footer watermark for natural brand search recovery
+    const fy = H - pad - 52;
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad + 44, fy - 42);
+    ctx.lineTo(W - pad - 44, fy - 42);
+    ctx.stroke();
+
+    ctx.fillStyle = '#0F4C81';
+    ctx.font = `800 25px ${fontFam}`;
+    ctx.fillText("검색창에 '머니시그널 랩' 검색", pad + 44, fy);
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = `600 22px ${fontFam}`;
+    const note = '로그인 없는 무료 계산 결과';
+    ctx.fillText(note, W - pad - 44 - ctx.measureText(note).width, fy);
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('PNG export failed'));
+      }, 'image/png');
+    });
+  }
+
+  function extractPanelSummary(panel: Element | null, maskOn: boolean) {
+    const kpiLabel = panel?.querySelector('.result-kpi-label')?.textContent?.trim() || '계산 결과';
+    const kpiVal = panel?.querySelector('.result-kpi-value')?.textContent?.trim() || '';
+    const rows = Array.from(panel?.querySelectorAll('.result-list li') || []).map((li) => {
+      const spans = li.querySelectorAll('span, strong');
+      if (spans.length >= 2) {
+        const label = spans[0].textContent?.trim() || '';
+        const rawVal = spans[spans.length - 1].textContent?.trim() || '';
+        return { label, value: maskValueIfNeeded(label, rawVal, maskOn) };
+      }
+      return { label: '요약', value: li.textContent?.trim() || '' };
+    });
+    return { kpiLabel, kpiVal, rows };
+  }
+
+  function track(eventType: string, slug: string) {
+    try {
+      const fn = (window as any).__mslTrack;
+      if (typeof fn === 'function') fn(eventType, { toolId: slug });
+    } catch (_) {}
+  }
+
+  document.querySelectorAll('[data-share-root]').forEach((root) => {
+    if ((root as HTMLElement).dataset.bound === '1') return;
+    (root as HTMLElement).dataset.bound = '1';
+
+    const slug = (root as HTMLElement).dataset.calcSlug || '';
+    const panel = root.closest('.result-panel');
+    const feedback = root.querySelector('[data-share-feedback]') as HTMLElement | null;
+    const privBox = root.querySelector('[data-privacy-toggle]') as HTMLInputElement | null;
+    const bridgeLink = root.querySelector('[data-bridge-link]') as HTMLAnchorElement | null;
+
+    const showMsg = (msg: string) => {
+      if (!feedback) return;
+      feedback.textContent = msg;
+      setTimeout(() => {
+        if (feedback.textContent === msg) feedback.textContent = '';
+      }, 3200);
+    };
+
+    const updateBridgeHref = () => {
+      if (!bridgeLink) return;
+      const baseSlug = bridgeLink.dataset.baseSlug || '';
+      const savedWon = Number((panel as HTMLElement | null)?.dataset.savedWon || 0);
+      const params = new URLSearchParams();
+      if (baseSlug) params.set('from', baseSlug);
+      if (Number.isFinite(savedWon) && savedWon > 0) params.set('saved', String(Math.round(savedWon)));
+      const q = params.toString();
+      bridgeLink.href = q ? `/toolkit?${q}` : '/toolkit';
+    };
+
+    if (panel) {
+      const obs = new MutationObserver(updateBridgeHref);
+      obs.observe(panel, { attributes: true, attributeFilter: ['data-saved-won'] });
+      updateBridgeHref();
+    }
+
+    // Instrument calculator_start and debounced calculator_complete on sibling .calc-grid inputs
+    const grid = root.closest('.calc-grid');
+    if (grid) {
+      let started = false;
+      let completeTimer: number | undefined;
+      let lastCompleteAt = 0;
+      const onInteract = () => {
+        if (!started) {
+          started = true;
+          track('calculator_start', slug);
         }
-        return `- ${li.textContent?.trim()}`;
+        window.clearTimeout(completeTimer);
+        completeTimer = window.setTimeout(() => {
+          const now = Date.now();
+          if (now - lastCompleteAt >= 5000) {
+            lastCompleteAt = now;
+            track('calculator_complete', slug);
+          }
+        }, 800);
+      };
+      grid.querySelectorAll('input, select').forEach((el) => {
+        el.addEventListener('input', onInteract);
+        el.addEventListener('change', onInteract);
       });
+      grid.querySelectorAll('.preset-btn').forEach((el) => {
+        el.addEventListener('click', onInteract);
+      });
+    }
 
+    const pngBtn = root.querySelector('[data-share-png]') as HTMLElement | null;
+    pngBtn?.addEventListener('click', async () => {
+      const title = pngBtn.dataset.sharePng || document.title;
+      const maskOn = privBox ? privBox.checked : true;
+      const { kpiLabel, kpiVal, rows } = extractPanelSummary(panel, maskOn);
+      track('share_attempt', slug);
+      try {
+        const blob = await renderResultPngBlob({ title, kpiLabel, kpiVal, rows, maskOn });
+        const file = new File([blob], `moneysignallab-${slug || 'result'}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title, text: `${title} — 머니시그널 랩` });
+            track('image_download', slug);
+            showMsg('결과 카드 이미지를 공유했습니다!');
+            return;
+          } catch (err: any) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `moneysignallab-${slug || 'result'}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        track('image_download', slug);
+        showMsg('1080×1350 결과 카드 PNG가 저장되었습니다.');
+      } catch (_) {
+        showMsg('PNG 생성 중 브라우저 제한이 발생했습니다. 텍스트 요약을 복사해 보세요.');
+      }
+    });
+
+    const copyBtn = root.querySelector('[data-share-calc]') as HTMLElement | null;
+    copyBtn?.addEventListener('click', async () => {
+      const calcTitle = copyBtn.dataset.shareCalc || document.title;
+      const maskOn = privBox ? privBox.checked : true;
+      const { kpiLabel, kpiVal, rows } = extractPanelSummary(panel, maskOn);
       const summary = [
         `[${calcTitle}]`,
         `${kpiLabel}: ${kpiVal}`,
-        ...lines,
-        `직접 계산해 보기: ${window.location.href}`,
+        ...rows.map((r) => `- ${r.label}: ${r.value}`),
+        `직접 계산해 보기: ${window.location.origin}${window.location.pathname}`,
       ].join('\n');
 
+      track('share_attempt', slug);
       try {
         await navigator.clipboard.writeText(summary);
-        try {
-          const host = window.location.hostname;
-          if (host !== 'localhost' && host !== '127.0.0.1' && navigator.sendBeacon) {
-            navigator.sendBeacon(
-              '/api/event',
-              new Blob([JSON.stringify({ eventType: 'share_copy', path: window.location.pathname })], {
-                type: 'application/json',
-              })
-            );
-          }
-        } catch (_) {}
-
-        if (feedback) {
-          feedback.textContent = '복사 완료! 카톡·메모장에 붙여넣으세요.';
-          setTimeout(() => {
-            feedback.textContent = '';
-          }, 2500);
-        }
+        track('share_copy', slug);
+        showMsg('복사 완료! 카톡·메모장에 붙여넣으세요.');
       } catch (_) {
-        if (feedback) {
-          feedback.textContent = '브라우저 권한으로 자동 복사가 제한되었습니다.';
-        }
+        showMsg('브라우저 권한으로 자동 복사가 제한되었습니다.');
+      }
+    });
+
+    const hashBtn = root.querySelector('[data-share-hash]') as HTMLElement | null;
+    hashBtn?.addEventListener('click', async () => {
+      track('share_attempt', slug);
+      try {
+        const getter = (window as any).__mslGetShareState;
+        const state = typeof getter === 'function' ? getter() : {};
+        const token = encodeHashState(state);
+        const url = `${window.location.origin}${window.location.pathname}#s=${token}`;
+        await navigator.clipboard.writeText(url);
+        track('share_copy', slug);
+        showMsg('배우자용 링크 복사 완료! (# 뒷부분은 서버에 전송되지 않습니다)');
+      } catch (_) {
+        showMsg('링크 복사가 제한되었습니다.');
       }
     });
   });

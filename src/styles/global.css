@@ -692,6 +692,12 @@ img {
   .article-box {
     padding: 22px 18px;
   }
+  .article-box table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .article-box h2 {
@@ -1068,4 +1074,120 @@ tr:last-child td {
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--navy);
+}
+
+/* Toolkit 2.0, Upgraded Share Controls & December Shorts Hub */
+.share-privacy-row {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+.share-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .share-btn-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bridge-box {
+  margin-top: 4px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--navy);
+  border-radius: var(--radius-sm);
+}
+
+.bridge-banner {
+  background: #f0f6ff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid var(--navy);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.sheet-preview-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+
+.sheet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sheet-tab-btn {
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-family: inherit;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink-muted);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sheet-tab-btn.is-active {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+
+.sheet-preview-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.trust-strip {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.december-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.december-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.december-card:hover {
+  border-color: var(--navy);
+  text-decoration: none;
 }

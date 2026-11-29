@@ -16,7 +16,9 @@ from PIL import Image, ImageStat
 ROOT = Path(__file__).resolve().parent.parent
 GUIDES_DIR = ROOT / "src" / "content" / "guides"
 CHARTS_DIR = ROOT / "public" / "charts"
+PREVIEW_DIR = ROOT / "public" / "toolkit-preview"
 OG_CARD = ROOT / "public" / "og-card.png"
+SHORTS_COPY = ROOT / "monetization-kit" / "shorts" / "00_DEPLOY_COPY_THREADS_BLIND_SHORTS.md"
 
 METRICS_DIR = Path(r"C:\Users\twwoo\.gemini\config\skills\humanize-korean\references")
 if METRICS_DIR.is_dir():
@@ -104,7 +106,13 @@ def main() -> int:
     if len(jogeon_titles) > 1:
         failures.append(f"'조건' appears in {len(jogeon_titles)} guide titles (>1): {jogeon_titles}")
 
-    visual_targets = [OG_CARD] + sorted(CHARTS_DIR.glob("*.png"))
+    if SHORTS_COPY.is_file():
+        sc_raw = SHORTS_COPY.read_text(encoding="utf-8")
+        for bw in BANNED_WORDS:
+            if bw in sc_raw:
+                failures.append(f"{SHORTS_COPY.name}: banned lexicon '{bw}' found")
+
+    visual_targets = [OG_CARD] + sorted(CHARTS_DIR.glob("*.png")) + sorted(PREVIEW_DIR.glob("*.png"))
     for vp in visual_targets:
         if not vp.is_file():
             failures.append(f"Missing visual file: {vp}")

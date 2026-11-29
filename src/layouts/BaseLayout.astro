@@ -130,13 +130,59 @@ const ldList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 
     <script is:inline>
       (() => {
-        try {
-          const p = window.location.pathname;
-          const host = window.location.hostname;
-          if (!p || p.startsWith('/admin') || host === 'localhost' || host === '127.0.0.1') return;
-          const payload = JSON.stringify({ eventType: 'pageview', path: p });
-          if (navigator.sendBeacon) {
+        const host = window.location.hostname;
+        const isLocal = host === 'localhost' || host === '127.0.0.1';
+        const UTM_KEY = 'msl_utm_v1';
+
+        function getUtm() {
+          try {
+            const qs = new URLSearchParams(window.location.search);
+            const cur = {
+              utm_source: qs.get('utm_source') || '',
+              utm_medium: qs.get('utm_medium') || '',
+              utm_campaign: qs.get('utm_campaign') || '',
+              utm_content: qs.get('utm_content') || '',
+            };
+            if (cur.utm_source || cur.utm_campaign) {
+              sessionStorage.setItem(UTM_KEY, JSON.stringify(cur));
+              return cur;
+            }
+            return JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}');
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function track(eventType, extra) {
+          try {
+            const p = window.location.pathname || '/';
+            if (isLocal || p.startsWith('/admin') || !navigator.sendBeacon) return;
+            const utm = getUtm();
+            const payload = JSON.stringify({
+              eventType,
+              path: p,
+              toolId: extra?.toolId || '',
+              utmSource: utm.utm_source || '',
+              utmMedium: utm.utm_medium || '',
+              utmCampaign: utm.utm_campaign || '',
+              utmContent: utm.utm_content || '',
+            });
             navigator.sendBeacon('/api/event', new Blob([payload], { type: 'application/json' }));
+          } catch (_) {}
+        }
+
+        window.__mslTrack = track;
+
+        try {
+          const p = window.location.pathname || '/';
+          if (!p || p.startsWith('/admin') || isLocal) return;
+          track('pageview');
+          if (!sessionStorage.getItem('msl_landed_v1')) {
+            sessionStorage.setItem('msl_landed_v1', '1');
+            track('landing_view');
+          }
+          if (p === '/toolkit') {
+            track('toolkit_view', { toolId: 'toolkit' });
           }
         } catch (_) {}
       })();

@@ -8,6 +8,8 @@ export const SITE = {
   naverSiteVerification: '',
   newsletterUrl: '',
   nepconUrl: '',
+  smartstoreUrl: '',
+  kmongUrl: '',
   productCheckoutUrl: '',
   ogImage: '/og-card.png',
   indexNowKey: 'moneysignallab2026indexnowkey01',
@@ -15,19 +17,35 @@ export const SITE = {
 
 export const CALCULATORS = [
   {
+    slug: 'dual-income',
+    href: '/calculators/dual-income',
+    badge: '부부 핵심',
+    title: '2026 맞벌이 부부 카드·의료비 몰아주기 최적화기',
+    shortDesc: '부부 총급여·기존 사용액·자녀 배정·12월 예정 지출을 넣어 누구 카드로 결제할 때 가구 세액 절감액이 가장 큰지 비교합니다.',
+    category: '연말정산·세금',
+  },
+  {
+    slug: 'salary-compare',
+    href: '/calculators/salary-compare',
+    badge: '2026·2027 비교',
+    title: '2026·2027 연봉 인상 전후 실수령액 비교 계산기',
+    shortDesc: '현재·제안 연봉의 월 실수령 증가분과 2027년 국민연금 10% 인상에 따른 본전 방어 최소 인상률을 바로 계산합니다.',
+    category: '연말정산·세금',
+  },
+  {
     slug: 'yearend-card',
     href: '/calculators/yearend-card',
     badge: '12월 필수',
-    title: '2026 연말정산 카드·맞벌이 공제 계산기',
-    shortDesc: '총급여 25%를 넘겼는지 먼저 보고 신용(15%)·체크(30%)·전통시장(40%) 중 어디를 더 써야 환급이 빠른지 뽑아줍니다. 2026 자녀 가산 한도(+50만~100만)도 포함됩니다.',
+    title: '2026 연말정산 신용카드·체크카드 공제 계산기',
+    shortDesc: '총급여 25%를 넘겼는지 먼저 보고 신용(15%)·체크(30%)·전통시장(40%) 중 어디를 더 써야 공제액이 빠른지 뽑아줍니다. 2026 자녀 가산 한도도 반영됩니다.',
     category: '연말정산·세금',
   },
   {
     slug: 'irp-pension-isa',
     href: '/calculators/irp-pension-isa',
-    badge: '환급 최대 198만',
+    badge: '연금 900만 + ISA 300만',
     title: '연금저축·IRP·ISA 900만+300만 세액공제 계산기',
-    shortDesc: '총급여 5,500만 원 기준 세액공제율(16.5%·13.2%)과 ISA 만기 60일 전환분(최대 300만)을 반영한 환급액입니다. 중도해지(16.5%) 시 원금 손실 폭도 같이 나옵니다.',
+    shortDesc: '일반 한도 900만 원과 ISA 만기 60일 전환 300만 원을 분리해 예상 세액공제 효과(결정세액 한도 내)와 중도해지 16.5% 손실 폭을 보여줍니다.',
     category: '연금·절세',
   },
   {

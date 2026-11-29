@@ -78,11 +78,8 @@ export function calcYearendCard({
   if (salary <= 70_000_000) {
     baseLimit = 3_000_000;
     childBonus = kids >= 2 ? 1_000_000 : kids === 1 ? 500_000 : 0;
-  } else if (salary <= 120_000_000) {
-    baseLimit = 2_500_000;
-    childBonus = kids >= 2 ? 500_000 : kids === 1 ? 250_000 : 0;
   } else {
-    baseLimit = 2_000_000;
+    baseLimit = 2_500_000;
     childBonus = kids >= 2 ? 500_000 : kids === 1 ? 250_000 : 0;
   }
 
@@ -544,5 +541,347 @@ export function calcMortgageLtv({
     deductedBanggongje,
     finalLoanLimit,
     requiredCash,
+  };
+}
+
+/**
+ * 8. 2026년 맞벌이 부부 연말정산 카드·의료비 몰아주기 최적화기
+ *    기존 1~11월 사용액은 명의 변경이 불가하므로, 자녀 기본공제/한도 배정과
+ *    12월 예정 추가 지출(plannedDecSpend)을 누구 카드로 결제할지 최적 조합을 탐색한다.
+ */
+export function calcDualIncomeAllocation({
+  salaryA = 80_000_000,
+  creditA = 18_000_000,
+  debitA = 6_000_000,
+  salaryB = 48_000_000,
+  creditB = 11_000_000,
+  debitB = 8_000_000,
+  childrenCount = 1,
+  plannedDecSpend = 2_000_000,
+  plannedDecMethod = 'debit',
+  medicalSpend = 0,
+} = {}) {
+  const salA = clampNonNeg(salaryA);
+  const cA = clampNonNeg(creditA);
+  const dA = clampNonNeg(debitA);
+  const salB = clampNonNeg(salaryB);
+  const cB = clampNonNeg(creditB);
+  const dB = clampNonNeg(debitB);
+  const kids = Math.max(0, Math.floor(clampNonNeg(childrenCount)));
+  const decSpend = clampNonNeg(plannedDecSpend);
+  const method = ['credit', 'debit', 'market'].includes(plannedDecMethod) ? plannedDecMethod : 'debit';
+  const med = clampNonNeg(medicalSpend);
+
+  function evalSplit(shareAPct, childSide) {
+    const allocA = Math.round((decSpend * shareAPct) / 100);
+    const allocB = Math.max(0, decSpend - allocA);
+    const addKey =
+      method === 'credit' ? 'creditCard' : method === 'market' ? 'traditionalMarket' : 'debitAndCash';
+
+    const inputA = {
+      annualSalary: salA,
+      childrenCount: childSide === 'A' ? kids : 0,
+      creditCard: cA,
+      debitAndCash: dA,
+      traditionalMarket: 0,
+    };
+    const inputB = {
+      annualSalary: salB,
+      childrenCount: childSide === 'B' ? kids : 0,
+      creditCard: cB,
+      debitAndCash: dB,
+      traditionalMarket: 0,
+    };
+    inputA[addKey] += allocA;
+    inputB[addKey] += allocB;
+
+    const resA = calcYearendCard(inputA);
+    const resB = calcYearendCard(inputB);
+    return {
+      shareAPct,
+      shareBPct: 100 - shareAPct,
+      childSide,
+      allocA,
+      allocB,
+      resA,
+      resB,
+      totalDeduction: resA.totalDeduction + resB.totalDeduction,
+      totalTaxSavings: resA.estimatedTaxSavings + resB.estimatedTaxSavings,
+    };
+  }
+
+  function bestForShare(shareAPct) {
+    if (kids === 0) return evalSplit(shareAPct, 'A');
+    const cands = [evalSplit(shareAPct, 'A'), evalSplit(shareAPct, 'B')];
+    return cands[1].totalTaxSavings > cands[0].totalTaxSavings ? cands[1] : cands[0];
+  }
+
+  // Baseline with 0 additional December spend
+  const baseNoSpend =
+    kids > 0
+      ? (() => {
+          const origA = calcYearendCard({ annualSalary: salA, childrenCount: kids, creditCard: cA, debitAndCash: dA });
+          const origB = calcYearendCard({ annualSalary: salB, childrenCount: 0, creditCard: cB, debitAndCash: dB });
+          const altA = calcYearendCard({ annualSalary: salA, childrenCount: 0, creditCard: cA, debitAndCash: dA });
+          const altB = calcYearendCard({ annualSalary: salB, childrenCount: kids, creditCard: cB, debitAndCash: dB });
+          return altA.estimatedTaxSavings + altB.estimatedTaxSavings > origA.estimatedTaxSavings + origB.estimatedTaxSavings
+            ? altA.estimatedTaxSavings + altB.estimatedTaxSavings
+            : origA.estimatedTaxSavings + origB.estimatedTaxSavings;
+        })()
+      : calcYearendCard({ annualSalary: salA, childrenCount: 0, creditCard: cA, debitAndCash: dA }).estimatedTaxSavings +
+        calcYearendCard({ annualSalary: salB, childrenCount: 0, creditCard: cB, debitAndCash: dB }).estimatedTaxSavings;
+
+  const allToA = bestForShare(100);
+  const allToB = bestForShare(0);
+
+  // Evaluate single-card extremes first so ties prefer simpler 100% or 0% execution
+  const pctOrder = [100, 0, 50, 90, 80, 70, 60, 40, 30, 20, 10];
+  let optimal = allToA;
+  for (const pct of pctOrder) {
+    const cand = bestForShare(pct);
+    if (cand.totalTaxSavings > optimal.totalTaxSavings) {
+      optimal = cand;
+    }
+  }
+
+  const worstOfExtremes = Math.min(allToA.totalTaxSavings, allToB.totalTaxSavings);
+  const advantageDelta = Math.max(0, optimal.totalTaxSavings - worstOfExtremes);
+  const additionalFromDecSpend = Math.max(0, optimal.totalTaxSavings - baseNoSpend);
+
+  // Medical expense 3% threshold comparison (15% + 1.5% local = 16.5% statutory general credit)
+  const medThreshA = Math.round(salA * 0.03);
+  const medThreshB = Math.round(salB * 0.03);
+  const medDedA = Math.max(0, med - medThreshA);
+  const medDedB = Math.max(0, med - medThreshB);
+  const medCreditA = Math.round(medDedA * 0.165);
+  const medCreditB = Math.round(medDedB * 0.165);
+  const betterMedicalSpouse =
+    medCreditA > medCreditB ? 'A' : medCreditB > medCreditA ? 'B' : 'equal';
+  const medicalGainDelta = Math.abs(medCreditA - medCreditB);
+
+  let recommendation = '';
+  if (decSpend === 0) {
+    recommendation = '12월 예정 추가 지출액을 입력하면 누구 명의로 결제할 때 절세 차이가 큰지 비교해 드립니다.';
+  } else if (optimal.shareAPct === 100) {
+    recommendation = `12월 예정 지출(${decSpend.toLocaleString('ko-KR')}원)을 배우자 A(총급여 ${(salA / 10000).toLocaleString('ko-KR')}만 원) 명의로 전액 결제할 때 예상 세액 절감액이 가장 큽니다. 최소 선택 대비 약 ${advantageDelta.toLocaleString('ko-KR')}원 더 줄어듭니다.`;
+  } else if (optimal.shareAPct === 0) {
+    recommendation = `12월 예정 지출(${decSpend.toLocaleString('ko-KR')}원)을 배우자 B(총급여 ${(salB / 10000).toLocaleString('ko-KR')}만 원) 명의로 전액 결제하는 편이 유리합니다. 최소 선택 대비 약 ${advantageDelta.toLocaleString('ko-KR')}원 더 절감됩니다.`;
+  } else {
+    recommendation = `한쪽에 100% 몰기보다 배우자 A ${optimal.shareAPct}%(${optimal.allocA.toLocaleString('ko-KR')}원) · 배우자 B ${optimal.shareBPct}%(${optimal.allocB.toLocaleString('ko-KR')}원)로 나누어 한도 구간을 맞춰 채울 때 가장 유리합니다.`;
+  }
+
+  return {
+    allToA,
+    allToB,
+    optimal,
+    baseNoSpend,
+    additionalFromDecSpend,
+    advantageDelta,
+    medical: {
+      spend: med,
+      threshA: medThreshA,
+      threshB: medThreshB,
+      creditA: medCreditA,
+      creditB: medCreditB,
+      betterSpouse: betterMedicalSpouse,
+      delta: medicalGainDelta,
+    },
+    recommendation,
+  };
+}
+
+/**
+ * 9. 2026·2027 연봉 인상 전후 실수령액 & 4대보험 인상 비교 계산기
+ *    - 2026: 국민연금 9.5%(근로자 4.75%), 건보 7.19%(3.595%), 장기요양 건보료의 13.14%, 고용보험 0.9%
+ *    - 2027: 국민연금 10.0%(근로자 5.0%, 개정 확정), 건보 7.19% 동결 확정 (장기요양·고용보험·세법은 2026 기준 가정)
+ *    - 국민연금 기준소득월액 상한 659만 원 / 하한 41만 원 (2026.7 ~ 2027.6 확정)
+ */
+export const SALARY_RATES_2026 = {
+  npsEmployee: 0.0475,
+  nhisEmployee: 0.03595,
+  ltcOnNhisRate: 0.1314,
+  eiEmployee: 0.009,
+  npsMonthlyFloor: 410_000,
+  npsMonthlyCap: 6_590_000,
+  nhisEmployeeMonthlyCap: 4_591_740,
+};
+
+export const SALARY_RATES_2027 = {
+  ...SALARY_RATES_2026,
+  npsEmployee: 0.05,
+};
+
+export function calcSalaryBreakdown({
+  annualSalary = 50_000_000,
+  nonTaxableMonthly = 200_000,
+  dependents = 1,
+  childrenUnder20 = 0,
+  rates = SALARY_RATES_2026,
+} = {}) {
+  const grossAnnual = clampNonNeg(annualSalary);
+  const nonTaxMo = clampNonNeg(nonTaxableMonthly);
+  const deps = Math.max(1, Math.floor(clampNonNeg(dependents)));
+  const kids = Math.max(0, Math.floor(clampNonNeg(childrenUnder20)));
+
+  const monthlyGross = Math.round(grossAnnual / 12);
+  const taxableAnnual = Math.max(0, grossAnnual - nonTaxMo * 12);
+  const taxableMonthly = taxableAnnual / 12;
+
+  const npsBaseMonthly =
+    taxableMonthly <= 0
+      ? 0
+      : Math.min(rates.npsMonthlyCap, Math.max(rates.npsMonthlyFloor, taxableMonthly));
+  const monthlyNps = Math.floor((npsBaseMonthly * rates.npsEmployee) / 10) * 10;
+  const rawNhis = Math.floor((taxableMonthly * rates.nhisEmployee) / 10) * 10;
+  const monthlyNhis = Math.min(rates.nhisEmployeeMonthlyCap, rawNhis);
+  const monthlyLtc = Math.floor((monthlyNhis * rates.ltcOnNhisRate) / 10) * 10;
+  const monthlyEi = Math.floor((taxableMonthly * rates.eiEmployee) / 10) * 10;
+  const monthlyInsurance = monthlyNps + monthlyNhis + monthlyLtc + monthlyEi;
+  const annualInsurance = monthlyInsurance * 12;
+
+  // 근로소득공제
+  let earnedDeduction = 0;
+  if (taxableAnnual <= 5_000_000) {
+    earnedDeduction = taxableAnnual * 0.7;
+  } else if (taxableAnnual <= 15_000_000) {
+    earnedDeduction = 3_500_000 + (taxableAnnual - 5_000_000) * 0.4;
+  } else if (taxableAnnual <= 45_000_000) {
+    earnedDeduction = 7_500_000 + (taxableAnnual - 15_000_000) * 0.15;
+  } else if (taxableAnnual <= 100_000_000) {
+    earnedDeduction = 12_000_000 + (taxableAnnual - 45_000_000) * 0.05;
+  } else {
+    earnedDeduction = 14_750_000 + (taxableAnnual - 100_000_000) * 0.02;
+  }
+  earnedDeduction = Math.min(20_000_000, Math.round(earnedDeduction));
+
+  const personalDeduction = deps * 1_500_000;
+  const taxBase = Math.max(0, taxableAnnual - earnedDeduction - personalDeduction - annualInsurance);
+
+  let computedTax = 0;
+  if (taxBase <= 14_000_000) {
+    computedTax = taxBase * 0.06;
+  } else if (taxBase <= 50_000_000) {
+    computedTax = taxBase * 0.15 - 1_260_000;
+  } else if (taxBase <= 88_000_000) {
+    computedTax = taxBase * 0.24 - 5_760_000;
+  } else if (taxBase <= 150_000_000) {
+    computedTax = taxBase * 0.35 - 15_440_000;
+  } else if (taxBase <= 300_000_000) {
+    computedTax = taxBase * 0.38 - 19_940_000;
+  } else if (taxBase <= 500_000_000) {
+    computedTax = taxBase * 0.40 - 25_940_000;
+  } else if (taxBase <= 1_000_000_000) {
+    computedTax = taxBase * 0.42 - 35_940_000;
+  } else {
+    computedTax = taxBase * 0.45 - 65_940_000;
+  }
+  computedTax = Math.max(0, Math.round(computedTax));
+
+  // 근로소득세액공제
+  const rawEarnedCredit =
+    computedTax <= 1_300_000 ? computedTax * 0.55 : 715_000 + (computedTax - 1_300_000) * 0.3;
+  let earnedCreditCap = 740_000;
+  if (taxableAnnual <= 33_000_000) {
+    earnedCreditCap = 740_000;
+  } else if (taxableAnnual <= 70_000_000) {
+    earnedCreditCap = Math.max(660_000, 740_000 - (taxableAnnual - 33_000_000) * 0.008);
+  } else if (taxableAnnual <= 120_000_000) {
+    earnedCreditCap = Math.max(500_000, 660_000 - (taxableAnnual - 70_000_000) * 0.5);
+  } else {
+    earnedCreditCap = Math.max(200_000, 500_000 - (taxableAnnual - 120_000_000) * 0.5);
+  }
+  const earnedTaxCredit = Math.min(Math.round(rawEarnedCredit), Math.round(earnedCreditCap));
+
+  // 2026 자녀세액공제 (1명 25만, 2명 55만, 3명 이상 55만 + 초과 1명당 40만)
+  const childCredit = kids === 0 ? 0 : kids === 1 ? 250_000 : kids === 2 ? 550_000 : 550_000 + (kids - 2) * 400_000;
+  const standardCredit = taxableAnnual > 0 ? 130_000 : 0;
+
+  const annualIncomeTax = Math.max(0, Math.round(computedTax - earnedTaxCredit - childCredit - standardCredit));
+  const annualLocalTax = Math.round(annualIncomeTax * 0.1);
+  const monthlyIncomeTax = Math.round(annualIncomeTax / 12 / 10) * 10;
+  const monthlyLocalTax = Math.round(annualLocalTax / 12 / 10) * 10;
+
+  const monthlyDeductions = monthlyInsurance + monthlyIncomeTax + monthlyLocalTax;
+  const monthlyNet = Math.max(0, monthlyGross - monthlyDeductions);
+
+  return {
+    annualSalary: grossAnnual,
+    taxableAnnual,
+    monthlyGross,
+    monthlyNps,
+    monthlyNhis,
+    monthlyLtc,
+    monthlyEi,
+    monthlyInsurance,
+    monthlyIncomeTax,
+    monthlyLocalTax,
+    monthlyDeductions,
+    monthlyNet,
+    annualNet: monthlyNet * 12,
+  };
+}
+
+export function calcSalaryCompare({
+  currentSalary = 50_000_000,
+  proposedSalary = 55_000_000,
+  nonTaxableMonthly = 200_000,
+  dependents = 1,
+  childrenUnder20 = 0,
+} = {}) {
+  const curSal = clampNonNeg(currentSalary);
+  const propSal = clampNonNeg(proposedSalary);
+  const common = { nonTaxableMonthly, dependents, childrenUnder20 };
+
+  const current2026 = calcSalaryBreakdown({ annualSalary: curSal, ...common, rates: SALARY_RATES_2026 });
+  const proposed2026 = calcSalaryBreakdown({ annualSalary: propSal, ...common, rates: SALARY_RATES_2026 });
+  const current2027 = calcSalaryBreakdown({ annualSalary: curSal, ...common, rates: SALARY_RATES_2027 });
+  const proposed2027 = calcSalaryBreakdown({ annualSalary: propSal, ...common, rates: SALARY_RATES_2027 });
+
+  const monthlyGrossDiff = proposed2026.monthlyGross - current2026.monthlyGross;
+  const monthlyNetDiff = proposed2026.monthlyNet - current2026.monthlyNet;
+  const annualNetDiff = proposed2026.annualNet - current2026.annualNet;
+  const monthlyTaxInsDiff = monthlyGrossDiff - monthlyNetDiff;
+  const raisePct = curSal > 0 ? ((propSal - curSal) / curSal) * 100 : 0;
+  const takeHomeKeepPct = monthlyGrossDiff > 0 ? (monthlyNetDiff / monthlyGrossDiff) * 100 : 0;
+
+  // Same salary in 2027 vs 2026 (NPS 9.5% -> 10.0% impact)
+  const nps2027MonthlyDiff = current2027.monthlyNet - current2026.monthlyNet;
+  const nps2027AnnualDiff = nps2027MonthlyDiff * 12;
+
+  // Minimum raise % on currentSalary in 2027 to preserve 2026 monthlyNet
+  let breakevenRaisePct2027 = 0;
+  if (curSal > 0 && current2027.monthlyNet < current2026.monthlyNet) {
+    let lo = 0;
+    let hi = 0.05;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      const test = calcSalaryBreakdown({
+        annualSalary: Math.round(curSal * (1 + mid)),
+        ...common,
+        rates: SALARY_RATES_2027,
+      });
+      if (test.monthlyNet >= current2026.monthlyNet) {
+        hi = mid;
+      } else {
+        lo = mid;
+      }
+    }
+    breakevenRaisePct2027 = Math.round(hi * 10000) / 100;
+  }
+
+  return {
+    current2026,
+    proposed2026,
+    current2027,
+    proposed2027,
+    raisePct,
+    monthlyGrossDiff,
+    monthlyNetDiff,
+    annualNetDiff,
+    monthlyTaxInsDiff,
+    takeHomeKeepPct,
+    nps2027MonthlyDiff,
+    nps2027AnnualDiff,
+    breakevenRaisePct2027,
   };
 }

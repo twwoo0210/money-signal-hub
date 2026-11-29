@@ -62,6 +62,54 @@ const description = '머니시그널 랩 실시간 트래픽·구독자·구매�
       </div>
 
       <div class="card" style="margin-bottom:22px;">
+        <h2 style="margin:0 0 10px;font-size:1.2rem;">전환 퍼널 요약 (Cloudflare D1 `growth_events`)</h2>
+        <div class="grid-cards" style="margin-bottom:14px;">
+          <div class="card"><span class="badge">첫 방문</span><div id="fLanding" style="font-size:1.6rem;font-weight:800;">0</div><p>landing_view</p></div>
+          <div class="card"><span class="badge">계산 완료</span><div id="fComplete" style="font-size:1.6rem;font-weight:800;">0</div><p>calculator_complete</p></div>
+          <div class="card"><span class="badge">카드 PNG 저장</span><div id="fImg" style="font-size:1.6rem;font-weight:800;">0</div><p>image_download</p></div>
+          <div class="card"><span class="badge">툴킷 방문</span><div id="fToolkit" style="font-size:1.6rem;font-weight:800;">0</div><p>toolkit_view</p></div>
+          <div class="card"><span class="badge">무료 샘플 다운</span><div id="fSample" style="font-size:1.6rem;font-weight:800;">0</div><p>sample_download</p></div>
+          <div class="card"><span class="badge badge-amber">결제 버튼 클릭</span><div id="fCheckout" style="font-size:1.6rem;font-weight:800;">0</div><p>checkout_click (확정 매출 아님)</p></div>
+        </div>
+        <h3 style="margin:8px 0;font-size:1rem;">UTM 유입 소스별 성과</h3>
+        <div class="table-wrap" style="margin:0;">
+          <table>
+            <thead>
+              <tr><th>utm_source</th><th>이벤트 수</th><th>결제 클릭</th></tr>
+            </thead>
+            <tbody id="utmBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <h2 style="margin:0 0 10px;font-size:1.2rem;">확정 실매출 수동 기록 (크몽 · 스마트스토어 · 네프콘)</h2>
+        <p style="margin:0 0 12px;font-size:0.9rem;color:#475569;">결제 클릭 추정치와 분리해 실제 정산·주문 건수만 기록합니다. 누적 확인 순매출: <strong id="confirmedRevTotal">0원</strong></p>
+        <form id="manualOrderForm" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <input id="moDay" type="date" required style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;" />
+          <select id="moChannel" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="smartstore">스마트스토어</option>
+            <option value="kmong">크몽</option>
+            <option value="nepcon">네프콘</option>
+            <option value="maily">메일리/기타</option>
+          </select>
+          <input id="moOrders" type="number" min="0" value="1" required placeholder="주문수" style="width:90px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;" />
+          <input id="moGross" type="number" min="0" value="9900" required placeholder="총매출(원)" style="width:130px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;" />
+          <input id="moRefunds" type="number" min="0" value="0" placeholder="환불건수" style="width:90px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;" />
+          <input id="moNote" type="text" placeholder="메모 (예: 12월 첫 주문)" style="flex:1;min-width:140px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;" />
+          <button type="submit" class="btn btn-primary">실매출 기록</button>
+        </form>
+        <div class="table-wrap" style="margin:0;">
+          <table>
+            <thead>
+              <tr><th>날짜</th><th>채널</th><th>주문</th><th>환불</th><th>총액(원)</th><th>메모</th></tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
         <h2 style="margin:0 0 10px;font-size:1.2rem;">인기 페이지 TOP 15 (페이지뷰 · 공유)</h2>
         <div class="table-wrap" style="margin:0;">
           <table>
@@ -174,6 +222,23 @@ const description = '머니시그널 랩 실시간 트래픽·구독자·구매�
       document.getElementById('kpiSub')!.textContent = Number(data.totals?.subscribers || 0).toLocaleString('ko-KR');
       document.getElementById('kpiWait')!.textContent = Number(data.totals?.waitlist || 0).toLocaleString('ko-KR');
 
+      const f = data.funnel || {};
+      document.getElementById('fLanding')!.textContent = Number(f.landing_view || 0).toLocaleString('ko-KR');
+      document.getElementById('fComplete')!.textContent = Number(f.calculator_complete || 0).toLocaleString('ko-KR');
+      document.getElementById('fImg')!.textContent = Number(f.image_download || 0).toLocaleString('ko-KR');
+      document.getElementById('fToolkit')!.textContent = Number(f.toolkit_view || 0).toLocaleString('ko-KR');
+      document.getElementById('fSample')!.textContent = Number(f.sample_download || 0).toLocaleString('ko-KR');
+      document.getElementById('fCheckout')!.textContent = Number(f.checkout_click || 0).toLocaleString('ko-KR');
+
+      document.getElementById('utmBody')!.innerHTML = (data.utmSummary || [])
+        .map((r: any) => `<tr><td>${escapeHtml(r.utm_source || '(direct)')}</td><td>${Number(r.events || 0)}</td><td>${Number(r.checkouts || 0)}</td></tr>`)
+        .join('') || '<tr><td colspan="3">아직 UTM 이벤트가 없습니다.</td></tr>';
+
+      document.getElementById('confirmedRevTotal')!.textContent = `${Number(data.confirmedRevenueKrw || 0).toLocaleString('ko-KR')}원`;
+      document.getElementById('ordersBody')!.innerHTML = (data.manualOrders || [])
+        .map((r: any) => `<tr><td>${escapeHtml(r.day)}</td><td>${escapeHtml(r.channel)}</td><td>${Number(r.orders || 0)}</td><td>${Number(r.refunds || 0)}</td><td>${Number(r.gross_krw || 0).toLocaleString('ko-KR')}원</td><td>${escapeHtml(r.note || '')}</td></tr>`)
+        .join('') || '<tr><td colspan="6">아직 기록된 확정 주문이 없습니다.</td></tr>';
+
       document.getElementById('topPagesBody')!.innerHTML = (data.topPages || [])
         .map(
           (r: any) =>
@@ -236,6 +301,33 @@ const description = '머니시그널 랩 실시간 트래픽·구독자·구매�
     document.getElementById('dlWaitCsvBtn')?.addEventListener('click', () =>
       downloadCsv('/api/subscribers?type=waitlist&format=csv', 'waitlist.csv')
     );
+
+    const moDay = document.getElementById('moDay') as HTMLInputElement | null;
+    if (moDay && !moDay.value) {
+      moDay.value = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+    document.getElementById('manualOrderForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tok = getToken();
+      if (!tok) return;
+      const body = {
+        day: (document.getElementById('moDay') as HTMLInputElement).value,
+        channel: (document.getElementById('moChannel') as HTMLSelectElement).value,
+        orders: Number((document.getElementById('moOrders') as HTMLInputElement).value || 0),
+        grossKrw: Number((document.getElementById('moGross') as HTMLInputElement).value || 0),
+        refunds: Number((document.getElementById('moRefunds') as HTMLInputElement).value || 0),
+        note: (document.getElementById('moNote') as HTMLInputElement).value.trim(),
+      };
+      const res = await fetch('/api/admin/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        (document.getElementById('moNote') as HTMLInputElement).value = '';
+        loadDashboard();
+      }
+    });
 
     loadDashboard();
   </script>

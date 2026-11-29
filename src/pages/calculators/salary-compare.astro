@@ -1,0 +1,275 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterCard from '../../components/NewsletterCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ShareResultButton from '../../components/ShareResultButton.astro';
+import { SITE } from '../../config/site';
+
+const title = '2026·2027 연봉 인상 전후 실수령액 비교 계산기';
+const description =
+  '연봉 협상 제안액과 현재 연봉의 월 실수령 차이를 세금·4대보험별로 쪼개 비교하고, 2027년 국민연금 보험료율 10% 인상에 따른 본전 방어 최소 인상률까지 확인합니다.';
+
+const faq = [
+  {
+    q: '연봉이 500만 원 오르면 월 실수령액은 왜 41만 원 다 오르지 않나요?',
+    a: '추가로 오른 급여에도 국민연금(2026년 4.75%), 건강보험(3.595%), 장기요양보험, 고용보험(0.9%)과 누진 구간에 따른 근로소득세·지방소득세가 함께 붙기 때문입니다. 보통 연봉 5,000만~8,000만 원 구간에서는 인상분의 약 22~30%가 세금과 보험료로 빠집니다.',
+  },
+  {
+    q: '2027년부터 연봉이 동결되면 왜 월 실수령액이 줄어드나요?',
+    a: '국민연금법 개정에 따라 전체 국민연금 보험료율이 2026년 9.5%(근로자 4.75%)에서 2027년 10.0%(근로자 5.0%)로 0.5%p(근로자 0.25%p) 오르기 때문입니다. 건강보험료율은 7.19%로 동결되었으나 국민연금 인상분만큼 실수령액이 소폭 줄어듭니다.',
+  },
+  {
+    q: '고소득자도 국민연금이 계속 올라가나요?',
+    a: '아닙니다. 국민연금은 기준소득월액 상한(2026년 7월~2027년 6월 월 659만 원)이 있어 월 과세소득이 659만 원을 넘기면 상한 기준으로만 부과됩니다.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: title,
+    description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'All',
+    url: `${SITE.siteUrl}/calculators/salary-compare`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <div class="container">
+    <section class="calc-page-head">
+      <div class="breadcrumb">
+        <a href="/">홈</a> <span>/</span> <span>계산기</span> <span>/</span> <span>연봉 인상 실수령 비교</span>
+      </div>
+      <span class="badge" style="margin-bottom:8px;">2026 국민연금 9.5% vs 2027 10.0% · 건보 7.19% 동결 반영</span>
+      <h1>{title}</h1>
+      <p>
+        현재 연봉과 제안 연봉을 나란히 놓고 <strong>매달 통장에 더 찍히는 실수령 증가분</strong>과 세금·4대보험 차감 비중, 2027년 국민연금 인상 방어 최소 인상률을 바로 계산합니다.
+      </p>
+    </section>
+
+    <section class="calc-grid" aria-label="2026 2027 연봉 인상 실수령액 비교 계산기">
+      <div class="calc-panel">
+        <div class="preset-row" aria-label="상황별 빠른 입력">
+          <button type="button" class="preset-btn" data-preset="p50to55">5,000만 → 5,500만 (+10%)</button>
+          <button type="button" class="preset-btn" data-preset="p70to78">7,000만 → 7,800만</button>
+          <button type="button" class="preset-btn" data-preset="freeze90">9,000만 동결 (2027 연금 영향)</button>
+        </div>
+
+        <div class="field">
+          <label for="currentSalary">현재 연봉 (세전) <span class="field-hint">만 원</span></label>
+          <div class="input-wrap">
+            <input id="currentSalary" type="number" min="0" step="100" value="5000" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="proposedSalary">제안·인상 후 연봉 (세전) <span class="field-hint">만 원</span></label>
+          <div class="input-wrap">
+            <input id="proposedSalary" type="number" min="0" step="100" value="5500" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="nonTaxableMonthly">월 비과세 수당 (식대 등) <span class="field-hint">월 20만 원 흔함</span></label>
+          <div class="input-wrap">
+            <input id="nonTaxableMonthly" type="number" min="0" step="5" value="20" />
+            <span class="input-unit">만 원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dependents">부양가족 수 (본인 포함) <span class="field-hint">인적공제 기준</span></label>
+          <div class="input-wrap">
+            <select id="dependents">
+              <option value="1" selected>1명 (본인)</option>
+              <option value="2">2명</option>
+              <option value="3">3명</option>
+              <option value="4">4명</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="childrenUnder20">8세~20세 자녀 수 <span class="field-hint">자녀세액공제 반영</span></label>
+          <div class="input-wrap">
+            <select id="childrenUnder20">
+              <option value="0" selected>자녀 없음</option>
+              <option value="1">1명 (연 25만 원)</option>
+              <option value="2">2명 (연 55만 원)</option>
+              <option value="3">3명 (연 95만 원)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-panel" aria-live="polite" data-toolkit-bridge>
+        <div id="kpiBox" class="result-kpi is-positive">
+          <div class="result-kpi-label">2026 기준 월 실수령액 변화 (인상률 <span id="resRaisePct">+10.0%</span>)</div>
+          <div id="resMonthlyNetDiff" class="result-kpi-value">+0원</div>
+          <div id="resKeepRatio" style="font-size:0.9rem;color:#065f46;font-weight:700;margin-top:4px;">
+            세전 월 증가분 중 실제 손에 쥐는 비율: 0%
+          </div>
+        </div>
+
+        <ul class="result-list">
+          <li><span>현재 연봉 월 실수령액 (2026)</span><strong id="resCurNet">0원</strong></li>
+          <li><span>제안 연봉 월 실수령액 (2026)</span><strong id="resPropNet">0원</strong></li>
+          <li><span>연간 세후 실수령 차이</span><strong id="resAnnualDiff">0원</strong></li>
+          <li><span>동결 시 2027 국민연금 10% 영향</span><strong id="resNps2027">-0원/년</strong></li>
+          <li><span>2027 실수령 방어 최소 인상률</span><strong id="resBreakevenPct">0.00%</strong></li>
+        </ul>
+
+        <div id="resBreakdownCallout" class="callout is-emerald"></div>
+        <ShareResultButton calcSlug="salary-compare" calcTitle={title} />
+      </div>
+    </section>
+
+    <NewsletterCard contextTitle="연말정산·연봉 인상 세금 방어 체크리스트 받기" />
+    <AdSlot />
+
+    <article class="article-box">
+      <h2>2026·2027년 4대 사회보험 요율 비교표 (직장가입자 근로자 부담 기준)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>2026년 근로자 부담률</th>
+              <th>2027년 (확정·가정 기준)</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>국민연금</td>
+              <td>4.75% (전체 9.5%)</td>
+              <td><strong>5.00% (전체 10.0%)</strong></td>
+              <td>국민연금법 개정 반영 · 월 상한 659만 원(2026.7~2027.6 기준)</td>
+            </tr>
+            <tr>
+              <td>건강보험</td>
+              <td>3.595% (전체 7.19%)</td>
+              <td>3.595% (동결 확정)</td>
+              <td>건정심 2027년 보험료율 7.19% 동결 기준</td>
+            </tr>
+            <tr>
+              <td>장기요양보험</td>
+              <td>건보료의 13.14%</td>
+              <td>2026년 기준 동일 가정</td>
+              <td>2027년 장기요양 고시 확정 시 변동 가능</td>
+            </tr>
+            <tr>
+              <td>고용보험</td>
+              <td>0.90%</td>
+              <td>2026년 기준 동일 가정</td>
+              <td>실업급여 기준 근로자 부담률</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>자주 묻는 질문 (FAQ)</h2>
+      <div class="faq-list">
+        {faq.map((item) => (
+          <div class="faq-item">
+            <h3>Q. {item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2>줄어든 실수령액, 절세로 채우려면</h2>
+      <ul>
+        <li><a href="/calculators/irp-pension-isa">연금저축·IRP·ISA 900만+300만 세액공제 계산기</a></li>
+        <li><a href="/calculators/dual-income">맞벌이 부부 연말정산 카드·의료비 몰아주기 최적화기</a></li>
+        <li><a href="/toolkit?from=salary-compare">4대보험 인상분을 카드·연금 공제로 메우는 5시트 엑셀 보기</a></li>
+      </ul>
+      <p style="font-size:0.86rem;color:#64748b;">
+        근거 출처: 국민연금법 및 국민건강보험공단(nhis.or.kr) 2026년 고시 요율, 보건복지부 2027년 건강보험료율 7.19% 동결 발표, 소득세법 근로소득 간이·연말정산 추정 산식. 실제 급여명세서는 회사별 상여 지급 주기, 추가 비과세 및 근로소득 간이세액표 선택(80%/100%/120%)에 따라 다소 차이가 날 수 있습니다.
+      </p>
+    </article>
+  </div>
+
+  <script>
+    import { calcSalaryCompare } from '../../lib/calculators.mjs';
+
+    const ids = ['currentSalary', 'proposedSalary', 'nonTaxableMonthly', 'dependents', 'childrenUnder20'];
+    const presets = {
+      p50to55: { currentSalary: 5000, proposedSalary: 5500, nonTaxableMonthly: 20, dependents: 1, childrenUnder20: 0 },
+      p70to78: { currentSalary: 7000, proposedSalary: 7800, nonTaxableMonthly: 20, dependents: 2, childrenUnder20: 1 },
+      freeze90: { currentSalary: 9000, proposedSalary: 9000, nonTaxableMonthly: 20, dependents: 1, childrenUnder20: 0 },
+    };
+
+    const fmt = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`;
+
+    function update() {
+      const val = (id) => Number((document.getElementById(id) as HTMLInputElement).value || 0);
+      const res = calcSalaryCompare({
+        currentSalary: val('currentSalary') * 10000,
+        proposedSalary: val('proposedSalary') * 10000,
+        nonTaxableMonthly: val('nonTaxableMonthly') * 10000,
+        dependents: val('dependents'),
+        childrenUnder20: val('childrenUnder20'),
+      });
+
+      const sign = res.monthlyNetDiff >= 0 ? '+' : '';
+      const annualSign = res.annualNetDiff >= 0 ? '+' : '';
+      document.getElementById('resRaisePct')!.textContent = `${res.raisePct >= 0 ? '+' : ''}${res.raisePct.toFixed(1)}%`;
+      document.getElementById('resMonthlyNetDiff')!.textContent = `${sign}${fmt(res.monthlyNetDiff)}/월`;
+      document.getElementById('resKeepRatio')!.textContent =
+        res.monthlyGrossDiff === 0
+          ? '동일 연봉 비교 모드 (아래 2027 국민연금 10% 영향을 확인하세요)'
+          : `세전 월 증가분(${fmt(res.monthlyGrossDiff)}) 중 실제 손에 쥐는 비율: ${res.takeHomeKeepPct.toFixed(1)}%`;
+
+      document.getElementById('resCurNet')!.textContent = fmt(res.current2026.monthlyNet);
+      document.getElementById('resPropNet')!.textContent = fmt(res.proposed2026.monthlyNet);
+      document.getElementById('resAnnualDiff')!.textContent = `${annualSign}${fmt(res.annualNetDiff)}`;
+      document.getElementById('resNps2027')!.textContent = `${fmt(res.nps2027AnnualDiff)}/년 (${fmt(res.nps2027MonthlyDiff)}/월)`;
+      document.getElementById('resBreakevenPct')!.textContent = `+${res.breakevenRaisePct2027.toFixed(2)}%`;
+
+      const kpiBox = document.getElementById('kpiBox')!;
+      const callout = document.getElementById('resBreakdownCallout')!;
+      kpiBox.className = `result-kpi ${res.monthlyNetDiff >= 0 ? 'is-positive' : 'is-warning'}`;
+      callout.className = `callout ${res.monthlyNetDiff >= 0 ? 'is-emerald' : 'is-amber'}`;
+      callout.textContent =
+        `제안 연봉(${fmt(res.proposed2026.annualSalary)}) 기준 월 공제 합계는 약 ${fmt(res.proposed2026.monthlyDeductions)}` +
+        `(국민연금 ${fmt(res.proposed2026.monthlyNps)} · 건보+장기요양 ${fmt(res.proposed2026.monthlyNhis + res.proposed2026.monthlyLtc)} · 고용 ${fmt(res.proposed2026.monthlyEi)} · 소득+지방세 ${fmt(res.proposed2026.monthlyIncomeTax + res.proposed2026.monthlyLocalTax)})입니다.`;
+
+      const panel = document.querySelector('[data-toolkit-bridge]') as HTMLElement | null;
+      if (panel) panel.dataset.savedWon = String(Math.abs(Math.round(res.nps2027AnnualDiff)));
+    }
+
+    ids.forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', update);
+      document.getElementById(id)?.addEventListener('change', update);
+    });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = (btn as HTMLElement).dataset.preset as keyof typeof presets;
+        const p = presets[key];
+        if (!p) return;
+        Object.entries(p).forEach(([k, v]) => {
+          const el = document.getElementById(k) as HTMLInputElement | HTMLSelectElement;
+          if (el) el.value = String(v);
+        });
+        update();
+      });
+    });
+
+    update();
+  </script>
+</BaseLayout>
